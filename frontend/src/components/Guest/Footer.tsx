@@ -1,329 +1,239 @@
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  FaFacebook,
-  FaInstagram,
-  FaTwitter,
-  FaEnvelope,
-  FaPhone,
-  FaMapMarkerAlt,
-  FaLeaf,
-  FaCertificate,
-  FaTruck,
-  FaShieldAlt,
-} from 'react-icons/fa';
+  Phone,
+  Mail,
+  MapPin,
+  ArrowUpRight,
+  ShieldCheck,
+  Leaf,
+  Truck,
+  Clock,
+} from 'lucide-react';
+import { FaFacebook, FaInstagram, FaYoutube } from 'react-icons/fa';
 
 const Footer: React.FC = () => {
   const navigate = useNavigate();
 
-  const handlePolicyClick = (section: string) => {
-    // Navigate to a specific policy section
-    navigate(`/policy/${section}`);
-  };
-
-  const handleContactClick = (type: 'email' | 'phone') => {
-    if (type === 'email') {
-      window.open('mailto:contact@greenmart.vn', '_blank');
-    } else if (type === 'phone') {
-      window.open('tel:+84123456789', '_blank');
-    }
-  };
   return (
-    <footer className="bg-gradient-to-br from-gray-900 via-gray-800 to-green-900 dark:from-gray-950 dark:via-gray-900 dark:to-green-950 text-white mt-16 relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute top-10 left-10 w-32 h-32 bg-green-400 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-10 right-10 w-48 h-48 bg-green-600 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-green-500 rounded-full blur-3xl"></div>
+    <footer className="mt-20 bg-[#0B241B] text-stone-200 border-t border-emerald-400/15">
+      {/* Top 3D Callout Bar */}
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 -translate-y-7">
+        <div className="rounded-3xl bg-gradient-to-r from-[#134B38] via-[#0F3D2E] to-[#16533F] p-6 sm:p-8 border border-emerald-300/20 shadow-[0_8px_0_#071A13,0_24px_48px_-12px_rgba(0,0,0,0.45)] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-xl">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-300">
+              <Leaf size={14} />
+              <span>Đặc quyền thành viên GreenMart</span>
+            </span>
+            <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+              Nhận ưu đãi nông sản tươi mỗi tuần & voucher Freeship
+            </h3>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+            <button
+              onClick={() => navigate('/category')}
+              className="btn-3d-green px-6 py-3.5 rounded-2xl text-sm"
+            >
+              <span>Mua sắm ngay</span>
+              <ArrowUpRight size={16} />
+            </button>
+            <button
+              onClick={() => navigate('/flash-sale')}
+              className="btn-3d-white px-5 py-3.5 rounded-2xl text-sm"
+            >
+              <span>Xem Flash Deal</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="relative z-10">
-        {/* Top Banner */}
-        <div className="bg-gradient-to-r from-green-600 to-green-500 py-4">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="flex flex-wrap justify-center gap-8 text-sm">
-              <div className="flex items-center gap-2">
-                <FaLeaf className="text-green-200" />
-                <span>100% Organic</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <FaCertificate className="text-green-200" />
-                <span>Chứng nhận chất lượng</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <FaTruck className="text-green-200" />
-                <span>Giao hàng miễn phí</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <FaShieldAlt className="text-green-200" />
-                <span>Bảo hành 100%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Footer Content */}
-        <div className="py-16">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-              {/* Company Info */}
-              <div className="lg:col-span-1">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="relative">
-                    <img
-                      src="/logo.jpg"
-                      alt="GreenMart Logo"
-                      className="h-16 w-16 rounded-2xl shadow-lg hover:scale-105 transition-transform duration-300 ring-2 ring-green-400"
-                    />
-                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full animate-pulse"></div>
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-black text-white mb-1">GreenMart</h3>
-                    <p className="text-green-300 text-sm font-medium">Fresh & Organic</p>
-                  </div>
-                </div>
-                <p className="text-gray-300 leading-relaxed mb-6">
-                  Nền tảng mua sắm thực phẩm organic và tươi sống hàng đầu Việt Nam. Cam kết mang
-                  đến cho bạn những sản phẩm chất lượng cao nhất.
-                </p>
-
-                {/* Contact Info */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3 text-gray-300 hover:text-green-400 transition-colors">
-                    <div className="p-2 bg-green-600 rounded-lg">
-                      <FaPhone size={14} />
-                    </div>
-                    <span>1900 1234</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-gray-300 hover:text-green-400 transition-colors">
-                    <div className="p-2 bg-green-600 rounded-lg">
-                      <FaEnvelope size={14} />
-                    </div>
-                    <span>support@greenmart.vn</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-gray-300 hover:text-green-400 transition-colors">
-                    <div className="p-2 bg-green-600 rounded-lg">
-                      <FaMapMarkerAlt size={14} />
-                    </div>
-                    <span>123 Đường ABC, Quận 1, TP.HCM</span>
-                  </div>
-                </div>
-              </div>
-              {/* Quick Links */}
-              <div>
-                <h4 className="font-bold text-xl mb-6 text-white relative">
-                  Về GreenMart
-                  <div className="absolute -bottom-2 left-0 w-12 h-1 bg-gradient-to-r from-green-400 to-green-600 rounded-full"></div>
-                </h4>
-                <ul className="space-y-4">
-                  <li>
-                    <Link
-                      to="/about"
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Giới thiệu
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/branches"
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Hệ thống cửa hàng
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/changelog"
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Tin tức & Sự kiện
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/careers"
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Tuyển dụng
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Customer Service */}
-              <div>
-                <h4 className="font-bold text-xl mb-6 text-white relative">
-                  Hỗ trợ khách hàng
-                  <div className="absolute -bottom-2 left-0 w-12 h-1 bg-gradient-to-r from-green-400 to-green-600 rounded-full"></div>
-                </h4>
-                <ul className="space-y-4">
-                  <li>
-                    <button
-                      onClick={() => handlePolicyClick('faqs')}
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300 w-full text-left"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Câu hỏi thường gặp
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => handlePolicyClick('shipping')}
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300 w-full text-left"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Chính sách giao hàng
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => handlePolicyClick('return')}
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300 w-full text-left"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Đổi trả & Hoàn tiền
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => handleContactClick('email')}
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300 w-full text-left"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Liên hệ hỗ trợ
-                    </button>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Legal & Social */}
-              <div>
-                <h4 className="font-bold text-xl mb-6 text-white relative">
-                  Pháp lý & Kết nối
-                  <div className="absolute -bottom-2 left-0 w-12 h-1 bg-gradient-to-r from-green-400 to-green-600 rounded-full"></div>
-                </h4>
-                <ul className="space-y-4 mb-8">
-                  <li>
-                    <button
-                      onClick={() => handlePolicyClick('terms')}
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300 w-full text-left"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Điều khoản sử dụng
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => handlePolicyClick('privacy')}
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300 w-full text-left"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Chính sách bảo mật
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => handlePolicyClick('security')}
-                      className="text-gray-300 hover:text-green-400 flex items-center gap-2 group transition-all duration-300 w-full text-left"
-                    >
-                      <span className="w-1 h-1 bg-green-400 rounded-full group-hover:w-2 transition-all duration-300"></span>
-                      Bảo mật thông tin
-                    </button>
-                  </li>
-                </ul>
-
-                {/* Social Media */}
-                <div>
-                  <h5 className="font-semibold text-white mb-4">Theo dõi chúng tôi</h5>
-                  <div className="flex gap-3">
-                    <a
-                      href="https://facebook.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 bg-blue-600 hover:bg-blue-700 rounded-xl transition-all duration-300 hover:scale-110 group"
-                      title="Facebook"
-                    >
-                      <FaFacebook
-                        size={20}
-                        className="group-hover:scale-110 transition-transform"
-                      />
-                    </a>
-                    <a
-                      href="https://instagram.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 rounded-xl transition-all duration-300 hover:scale-110 group"
-                      title="Instagram"
-                    >
-                      <FaInstagram
-                        size={20}
-                        className="group-hover:scale-110 transition-transform"
-                      />
-                    </a>
-                    <a
-                      href="https://twitter.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 bg-blue-400 hover:bg-blue-500 rounded-xl transition-all duration-300 hover:scale-110 group"
-                      title="Twitter"
-                    >
-                      <FaTwitter size={20} className="group-hover:scale-110 transition-transform" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* Newsletter Subscription */}
-        <div className="bg-gradient-to-r from-green-600 to-green-500 py-8">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center">
-              <h3 className="text-2xl font-bold text-white mb-2">Đăng ký nhận tin tức</h3>
-              <p className="text-green-100 mb-6">
-                Nhận thông tin về sản phẩm mới và ưu đãi đặc biệt
-              </p>
-              <form className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-                <input
-                  type="email"
-                  placeholder="Nhập email của bạn..."
-                  className="flex-1 px-4 py-3 rounded-xl border-0 focus:outline-none focus:ring-2 focus:ring-white text-gray-800 placeholder-gray-500"
+      {/* Main Footer Columns */}
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+          {/* Brand Column */}
+          <div className="lg:col-span-4 space-y-5">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl p-0.5 bg-gradient-to-b from-emerald-400 to-emerald-800 shadow-[0_3px_0_#061811]">
+                <img
+                  src="/logo.jpg"
+                  alt="GreenMart Logo"
+                  className="w-full h-full object-cover rounded-[14px]"
                 />
-                <button
-                  type="submit"
-                  className="bg-white text-green-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-100 transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-green-600"
-                >
-                  Đăng ký
-                </button>
-              </form>
+              </div>
+              <div>
+                <h3 className="font-display text-2xl font-extrabold text-white leading-none">
+                  Green<span className="text-emerald-400">Mart</span>
+                </h3>
+                <p className="text-xs font-bold uppercase tracking-widest text-emerald-300/80 mt-1">
+                  Fresh & Organic Market
+                </p>
+              </div>
+            </div>
+
+            <p className="text-sm text-stone-300/85 leading-relaxed max-w-sm">
+              Hệ thống siêu thị thực phẩm tươi sống & hữu cơ chuẩn chuỗi lạnh. Tuyển chọn trực tiếp
+              từ nông trại đạt chuẩn VietGAP, GlobalGAP và giao tận cửa trong 2 giờ.
+            </p>
+
+            <div className="space-y-2.5 text-sm">
+              <a
+                href="tel:19001234"
+                className="flex items-center gap-3 text-stone-300 hover:text-emerald-300 transition-colors"
+              >
+                <span className="w-8 h-8 rounded-xl bg-white/8 flex items-center justify-center text-emerald-400">
+                  <Phone size={15} />
+                </span>
+                <span>Hotline đặt hàng: 1900 1234 (7:00 – 21:30)</span>
+              </a>
+              <a
+                href="mailto:support@greenmart.vn"
+                className="flex items-center gap-3 text-stone-300 hover:text-emerald-300 transition-colors"
+              >
+                <span className="w-8 h-8 rounded-xl bg-white/8 flex items-center justify-center text-emerald-400">
+                  <Mail size={15} />
+                </span>
+                <span>support@greenmart.vn</span>
+              </a>
+              <div className="flex items-center gap-3 text-stone-300">
+                <span className="w-8 h-8 rounded-xl bg-white/8 flex items-center justify-center text-emerald-400 shrink-0">
+                  <MapPin size={15} />
+                </span>
+                <span>Quận 5 & Quận 1, TP. Hồ Chí Minh</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Categories Quick Jump */}
+          <div className="lg:col-span-3 space-y-4">
+            <h4 className="text-xs font-extrabold uppercase tracking-[0.15em] text-emerald-300">
+              Ngành hàng nổi bật
+            </h4>
+            <ul className="space-y-2.5 text-sm text-stone-300/90">
+              <li>
+                <Link to="/category" className="hover:text-white transition-colors">
+                  Tất cả sản phẩm tươi mới
+                </Link>
+              </li>
+              <li>
+                <Link to="/flash-sale" className="hover:text-white transition-colors">
+                  Khung giờ vàng Flash Sale
+                </Link>
+              </li>
+              <li>
+                <Link to="/category?sale=true" className="hover:text-white transition-colors">
+                  Sản phẩm đang giảm giá
+                </Link>
+              </li>
+              <li>
+                <Link to="/category?featured=true" className="hover:text-white transition-colors">
+                  Đặc sản & hàng tuyển chọn
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Customer Policies */}
+          <div className="lg:col-span-3 space-y-4">
+            <h4 className="text-xs font-extrabold uppercase tracking-[0.15em] text-emerald-300">
+              Chăm sóc khách hàng
+            </h4>
+            <ul className="space-y-2.5 text-sm text-stone-300/90">
+              <li>
+                <Link to="/about" className="hover:text-white transition-colors">
+                  Giới thiệu về GreenMart
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/shipping" className="hover:text-white transition-colors">
+                  Chính sách giao hàng 2H
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/return" className="hover:text-white transition-colors">
+                  Chính sách đổi trả & hoàn tiền 100%
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/privacy" className="hover:text-white transition-colors">
+                  Bảo mật thông tin khách hàng
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/terms" className="hover:text-white transition-colors">
+                  Điều khoản mua sắm
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Service Commitments */}
+          <div className="lg:col-span-2 space-y-4">
+            <h4 className="text-xs font-extrabold uppercase tracking-[0.15em] text-emerald-300">
+              Tiêu chuẩn
+            </h4>
+            <div className="space-y-2.5 text-xs text-stone-300">
+              <div className="p-3 rounded-2xl bg-white/6 border border-white/10 flex items-center gap-2.5">
+                <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
+                <span>Chứng nhận VietGAP & Hữu cơ</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-white/6 border border-white/10 flex items-center gap-2.5">
+                <Truck size={16} className="text-emerald-400 shrink-0" />
+                <span>Xe lạnh chuyên dụng 0–4°C</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-white/6 border border-white/10 flex items-center gap-2.5">
+                <Clock size={16} className="text-emerald-400 shrink-0" />
+                <span>Phục vụ 7 ngày / tuần</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 pt-2">
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook"
+                className="w-9 h-9 rounded-xl bg-white/8 hover:bg-emerald-500 text-white flex items-center justify-center transition-colors"
+              >
+                <FaFacebook size={16} />
+              </a>
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="w-9 h-9 rounded-xl bg-white/8 hover:bg-emerald-500 text-white flex items-center justify-center transition-colors"
+              >
+                <FaInstagram size={16} />
+              </a>
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+                className="w-9 h-9 rounded-xl bg-white/8 hover:bg-emerald-500 text-white flex items-center justify-center transition-colors"
+              >
+                <FaYoutube size={16} />
+              </a>
             </div>
           </div>
         </div>
 
-        {/* Bottom Footer */}
-        <div className="border-t border-gray-700 py-6">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-              <div className="text-center md:text-left">
-                <p className="text-gray-400 text-sm">
-                  © 2025 <span className="text-green-400 font-semibold">GreenMart</span>. Đã đăng
-                  ký bản quyền. Thiết kế bởi
-                  <span className="text-green-400 font-medium"> GreenMart Team</span>
-                </p>
-              </div>
-
-              <div className="flex items-center gap-6 text-sm text-gray-400">
-                <span className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                  Server Status: Online
-                </span>
-                <span>Version 2.1.0</span>
-              </div>
-            </div>
+        {/* Bottom Copyright */}
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
+          <p>© {new Date().getFullYear()} GreenMart Fresh & Organic. Bảo lưu mọi quyền.</p>
+          <div className="flex items-center gap-3">
+            <span className="px-2.5 py-1 rounded-md bg-white/8 text-stone-300 font-semibold">
+              COD Tiền mặt
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-white/8 text-stone-300 font-semibold">
+              MoMo
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-white/8 text-stone-300 font-semibold">
+              PayPal / Visa
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-white/8 text-stone-300 font-semibold">
+              Chuyển khoản QR
+            </span>
           </div>
         </div>
       </div>

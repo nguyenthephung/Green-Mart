@@ -1,4 +1,4 @@
-import { useToastStore } from '../stores/useToastStore';
+import { useNewToastStore } from '../stores/useNewToastStore';
 
 export interface ErrorInfo {
   message: string;
@@ -114,7 +114,7 @@ export class ErrorHandler {
     const errorType = this.getErrorType(error);
 
     // Get current toast store state
-    const toastStore = useToastStore.getState();
+    const toastStore = useNewToastStore.getState();
 
     // Handle validation errors specially
     if (errorType === 'VALIDATION' && error.validationErrors) {

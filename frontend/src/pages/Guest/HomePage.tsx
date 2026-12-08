@@ -1,143 +1,60 @@
 import React, { useEffect, useState, useMemo, useCallback, memo } from 'react';
 import { useLocation } from 'react-router-dom';
+import { RefreshCw } from 'lucide-react';
 
 import { useProductStore } from '../../stores/useProductStore';
 import { useCategoryStore } from '../../stores/useCategoryStore';
 import { useFlashSaleStore } from '../../stores/useFlashSaleStore';
-import { useResponsive } from '../../hooks/useResponsive';
+import { useCartStore } from '../../stores/useCartStore';
 import { useSEO } from '../../hooks/useSEO';
+
 import HeroSection from '../../components/Guest/home/sections/HeroSection';
-import SectionBanner from '../../components/Guest/home/sections/SectionBanner';
-import SidebarBanner from '../../components/Guest/home/sections/SidebarBanner';
-import FooterBanner from '../../components/Guest/home/sections/FooterBanner';
-import FeaturedBanner from '../../components/Guest/home/sections/FeaturedBanner';
-import CategoryBanner from '../../components/Guest/home/sections/CategoryBanner';
 import SaleBanner from '../../components/Guest/home/sections/SaleBanner';
 import SaleSection from '../../components/Guest/home/sections/SaleSection';
-import CategoriesSection from '../../components/Guest/home/sections/CategoriesSection';
 import FeaturedProductsSection from '../../components/Guest/home/sections/FeaturedProductsSection';
+import CategoryBanner from '../../components/Guest/home/sections/CategoryBanner';
+import CategoriesSection from '../../components/Guest/home/sections/CategoriesSection';
 import TestimonialsSection from '../../components/Guest/home/sections/TestimonialsSection';
 import FlashSaleSection from '../../components/Guest/FlashSale/FlashSaleSection';
-import LazySection from '../../components/LazySection';
-import { useCartStore } from '../../stores/useCartStore';
-import { usePageLoading } from '../../components/Loading';
-import { LoadingSpinner } from '../../components/Loading';
 import { testimonials } from '../../data/Guest/Home';
 
 const Home: React.FC = memo(() => {
-  // SEO optimization
   useSEO({ page: 'home' });
-  
-  const fetchAllProducts = useProductStore(state => state.fetchAll);
+
   const location = useLocation();
-  const { isMobile } = useResponsive();
+  const fetchAllProducts = useProductStore(state => state.fetchAll);
+  const products = useProductStore((state: any) => state.products);
+  const loading = useProductStore(state => state.loading);
 
-  // Fetch products when route changes (e.g. after add product)
-  useEffect(() => {
-    const fetchWithRetry = async (retries = 3) => {
-      try {
-        await fetchAllProducts();
-      } catch (error) {
-        console.error('Failed to fetch products, retries left:', retries - 1, error);
-        if (retries > 1) {
-          // Retry after a short delay
-          setTimeout(() => fetchWithRetry(retries - 1), 1000);
-        }
-      }
-    };
+  const fetchCategories = useCategoryStore(state => state.fetchCategories);
+  const categories = useCategoryStore(state => state.categories);
 
-    fetchWithRetry();
-  }, [location.pathname, fetchAllProducts]);
-  const loading = usePageLoading(0);
-  const [isScrolling, setIsScrolling] = useState(false);
+  const { fetchActiveFlashSales, getFlashSaleForProduct } = useFlashSaleStore();
+  const addToCart = useCartStore(state => state.addToCart);
+
   const [hasTimedOut, setHasTimedOut] = useState(false);
 
-  const addToCart = useCartStore(state => state.addToCart);
-  const fetchCategories = useCategoryStore(state => state.fetchCategories);
+  useEffect(() => {
+    fetchAllProducts();
+    fetchCategories();
+    fetchActiveFlashSales();
+  }, [location.pathname, fetchAllProducts, fetchCategories, fetchActiveFlashSales]);
 
-  // Flash Sale store
-  const { fetchActiveFlashSales, getFlashSaleForProduct } = useFlashSaleStore();
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (!products || products.length === 0) {
+        setHasTimedOut(true);
+      }
+    }, 8000);
+    return () => clearTimeout(timeoutId);
+  }, [products]);
 
-  // Create flying effect for add to cart animation - Optimized
-  const createFlyingEffect = useCallback(
-    (event: React.MouseEvent, product: any) => {
-      // Skip animation if user is scrolling for better performance
-      if (isScrolling) return;
-
-      const clickedElement = event.currentTarget as HTMLElement;
-      const rect = clickedElement.getBoundingClientRect();
-      const cartIcon = document.getElementById('cart-fly-icon');
-
-      if (!cartIcon) return;
-
-      const cartRect = cartIcon.getBoundingClientRect();
-
-      // Create flying element with optimized properties
-      const flyingEl = document.createElement('div');
-      flyingEl.className = 'flying-item';
-      flyingEl.style.cssText = `
-      position: fixed;
-      left: ${rect.left + rect.width / 2}px;
-      top: ${rect.top + rect.height / 2}px;
-      transform: translate(-50%, -50%);
-      z-index: 9999;
-      transition: all 0.8s cubic-bezier(.4,1.6,.6,1);
-      pointer-events: none;
-      will-change: transform, opacity;
-    `;
-
-      flyingEl.innerHTML = `
-      <div style="background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 4px; border: 2px solid #10b981;">
-        <img src="${product.image}" alt="${product.name}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; display: block;" />
-      </div>
-    `;
-
-      document.body.appendChild(flyingEl);
-
-      // Use RAF for smoother animation
-      requestAnimationFrame(() => {
-        flyingEl.style.left = `${cartRect.left + cartRect.width / 2}px`;
-        flyingEl.style.top = `${cartRect.top + cartRect.height / 2}px`;
-        flyingEl.style.transform = 'translate(-50%, -50%) scale(0.3)';
-        flyingEl.style.opacity = '0';
-      });
-
-      // Remove element after animation
-      setTimeout(() => {
-        if (flyingEl.parentNode) {
-          flyingEl.parentNode.removeChild(flyingEl);
-        }
-      }, 800);
-    },
-    [isScrolling]
-  );
-
-  const triggerCartBounce = useCallback(() => {
-    // Skip bounce animation if scrolling for better performance
-    if (isScrolling) return;
-
-    const cartIcon = document.getElementById('cart-fly-icon');
-    if (cartIcon) {
-      cartIcon.style.transform = 'scale(1.2)';
-      cartIcon.style.transition = 'transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
-
-      setTimeout(() => {
-        cartIcon.style.transform = 'scale(1)';
-      }, 300);
-    }
-  }, [isScrolling]);
-
-  // Enhanced handleAddToCart with optimized flying animation and Flash Sale support
   const handleAddToCart = useCallback(
-    (product: any, event?: React.MouseEvent) => {
-      // Chuẩn hóa dữ liệu giống CategoryPage
+    (product: any) => {
       const id = String(product._id || product.id);
       const type = product.type || (product.units && product.units[0]?.type) || 'count';
-
-      // Check if product is in Flash Sale
       const flashSaleInfo = getFlashSaleForProduct(id);
 
-      // Use Flash Sale price if available, otherwise use regular pricing logic
       let price: number;
       if (flashSaleInfo) {
         price = flashSaleInfo.product.flashSalePrice;
@@ -161,7 +78,6 @@ const Home: React.FC = memo(() => {
         quantity: type === 'weight' ? 0 : 1,
         type,
         weight: type === 'weight' ? 1 : undefined,
-        // Include Flash Sale info if applicable
         flashSale: flashSaleInfo
           ? {
               flashSaleId: flashSaleInfo.flashSale._id,
@@ -171,128 +87,60 @@ const Home: React.FC = memo(() => {
             }
           : undefined,
       });
-      if (event) {
-        createFlyingEffect(event, product);
-      }
-      triggerCartBounce();
     },
-    [addToCart, createFlyingEffect, triggerCartBounce, getFlashSaleForProduct]
+    [addToCart, getFlashSaleForProduct]
   );
 
-  // Detect scrolling để tạm dừng animations khi scroll - Optimized
-  useEffect(() => {
-    let scrollTimeout: NodeJS.Timeout;
-    let animationId: number;
-    let lastScrollY = 0;
+  const normalizeProduct = useCallback(
+    (product: any) => ({
+      ...product,
+      id: product.id ?? product._id,
+      price:
+        typeof product.price === 'number'
+          ? product.price
+          : product.units && product.units.length > 0 && typeof product.units[0].price === 'number'
+            ? product.units[0].price
+            : 0,
+      unit:
+        product.unit ||
+        (product.units && product.units.length > 0 ? product.units[0].type : undefined),
+    }),
+    []
+  );
 
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      const scrollDelta = Math.abs(currentScrollY - lastScrollY);
-
-      // Only update if scroll delta is significant (reduce unnecessary updates)
-      if (scrollDelta > 5) {
-        if (animationId) {
-          cancelAnimationFrame(animationId);
-        }
-
-        animationId = requestAnimationFrame(() => {
-          setIsScrolling(true);
-          clearTimeout(scrollTimeout);
-          scrollTimeout = setTimeout(() => {
-            setIsScrolling(false);
-          }, 150); // Increased timeout for better performance
-        });
-
-        lastScrollY = currentScrollY;
-      }
-    };
-
-    // Use passive listener for better performance
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      clearTimeout(scrollTimeout);
-      if (animationId) {
-        cancelAnimationFrame(animationId);
-      }
-    };
-  }, []);
-
-  // Lấy dữ liệu từ store
-  const products = useProductStore((state: any) => state.products);
-
-  // Add timeout for loading state to prevent infinite loading
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (loading || !products || products.length === 0) {
-        console.warn('Page loading timeout - proceeding without full data');
-        setHasTimedOut(true);
-      }
-    }, 10000); // 10 second timeout
-
-    return () => clearTimeout(timeoutId);
-  }, [loading, products]);
-
-  // Chuẩn hóa product: luôn có price và unit
-  const normalizeProduct = (product: any) => ({
-    ...product,
-    price:
-      typeof product.price === 'number'
-        ? product.price
-        : product.units && product.units.length > 0 && typeof product.units[0].price === 'number'
-          ? product.units[0].price
-          : 0,
-    unit:
-      product.unit ||
-      (product.units && product.units.length > 0 ? product.units[0].type : undefined),
-  });
   const saleProducts = useMemo(
     () =>
       products
         .filter(
-          (product: any) =>
-            product.status === 'active' &&
-            product.isSale &&
-            (typeof product.price === 'number' ||
-              (product.units &&
-                product.units.length > 0 &&
-                typeof product.units[0].price === 'number'))
+          (p: any) =>
+            p.status === 'active' &&
+            p.isSale &&
+            (typeof p.price === 'number' ||
+              (p.units && p.units.length > 0 && typeof p.units[0].price === 'number'))
         )
         .map(normalizeProduct),
-    [products]
+    [products, normalizeProduct]
   );
+
   const featuredProducts = useMemo(
     () =>
       products
         .filter(
-          (product: any) =>
-            product.isFeatured &&
-            product.status === 'active' &&
-            (typeof product.price === 'number' ||
-              (product.units &&
-                product.units.length > 0 &&
-                typeof product.units[0].price === 'number'))
+          (p: any) =>
+            p.isFeatured &&
+            p.status === 'active' &&
+            (typeof p.price === 'number' ||
+              (p.units && p.units.length > 0 && typeof p.units[0].price === 'number'))
         )
         .map(normalizeProduct),
-    [products]
+    [products, normalizeProduct]
   );
 
-  // Fetch categories and Flash Sales when component mounts
-  useEffect(() => {
-    fetchCategories();
-    fetchActiveFlashSales();
-  }, [fetchCategories, fetchActiveFlashSales]);
-
-  // Lấy danh sách parent categories từ category store thay vì từ products
-  const categories = useCategoryStore(state => state.categories);
-
-  // Sinh config section cho CategoriesSection - chỉ hiển thị parent categories
   const categorySections = useMemo(
     () =>
       categories
         .filter(cat => cat.status === 'active' && cat.subs && cat.subs.length > 0)
         .map(cat => {
-          // Count all products in this category (with valid price), not just those displayed
           const totalProducts = products.filter((product: any) => {
             if (product.status !== 'active') return false;
             const hasValidPrice =
@@ -300,197 +148,120 @@ const Home: React.FC = memo(() => {
               (product.units &&
                 product.units.length > 0 &&
                 typeof product.units[0].price === 'number');
-            if (!hasValidPrice) return false;
-            return cat.subs.includes(product.category);
+            return hasValidPrice && cat.subs.includes(product.category);
           }).length;
+
           return {
             title: cat.name,
             category: cat.name,
-            id: cat.id || cat.name, // Add unique id
-            titleClass:
-              'text-left flex items-center gap-3 text-2xl font-bold text-emerald-700 dark:text-emerald-200',
-            viewMoreLink: `/category/${cat.name}`,
+            id: cat.id || cat.name,
+            viewMoreLink: `/category/${encodeURIComponent(cat.name)}`,
             productCount: totalProducts,
           };
         }),
     [categories, products]
   );
 
-  // Memoize getProductsByCategory - Filter by subcategories of parent category
   const getProductsByCategory = useMemo(() => {
     return (parentCategoryName: string) => {
       const parentCategory = categories.find(cat => cat.name === parentCategoryName);
       if (!parentCategory || !parentCategory.subs) return [];
 
-      // Lấy tất cả sản phẩm thuộc các subcategory của parent category này
-      const categoryProducts = products.filter((product: any) => {
-        if (product.status !== 'active') return false;
-
-        // Check for valid price
-        const hasValidPrice =
-          typeof product.price === 'number' ||
-          (product.units && product.units.length > 0 && typeof product.units[0].price === 'number');
-
-        if (!hasValidPrice) return false;
-
-        // Check if product belongs to any subcategory of this parent
-        return parentCategory.subs.includes(product.category);
-      });
-
-      return categoryProducts.slice(0, 8); // Giới hạn 8 sản phẩm per section
+      return products
+        .filter((product: any) => {
+          if (product.status !== 'active') return false;
+          const hasValidPrice =
+            typeof product.price === 'number' ||
+            (product.units &&
+              product.units.length > 0 &&
+              typeof product.units[0].price === 'number');
+          return hasValidPrice && parentCategory.subs.includes(product.category);
+        })
+        .map(normalizeProduct)
+        .slice(0, 8);
     };
-  }, [products, categories]);
-
-  if ((loading || !products || products.length === 0) && !hasTimedOut) {
-    return <LoadingSpinner size="xl" text="Đang tải sản phẩm..." fullScreen={true} />;
-  }
+  }, [products, categories, normalizeProduct]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 scroll-optimized">
-      {/* Sidebar Banner - Hidden on mobile */}
-      {!isMobile && <SidebarBanner />}
+    <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#0E1311]">
+      {/* 3D Interactive Bento Hero & Value Pillars */}
+      <HeroSection />
 
-      {/* Hero Section with Database Banners Only */}
-      <HeroSection isScrolling={isScrolling} />
+      {/* Flash Sale Module (Renders when active flash sale exists) */}
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+        <FlashSaleSection />
+      </div>
 
-      {/* Show message if no products available after timeout */}
+      {/* Loading Skeleton Grid while fetching initial catalog */}
+      {loading && (!products || products.length === 0) && !hasTimedOut && (
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="card-3d p-3.5 space-y-3 animate-pulse">
+                <div className="aspect-square rounded-2xl bg-stone-200/70 dark:bg-white/8" />
+                <div className="h-4 bg-stone-200/70 dark:bg-white/8 rounded w-3/4" />
+                <div className="h-4 bg-stone-200/70 dark:bg-white/8 rounded w-1/2" />
+                <div className="flex justify-between items-center pt-2">
+                  <div className="h-5 bg-stone-200/70 dark:bg-white/8 rounded w-20" />
+                  <div className="h-9 bg-stone-200/70 dark:bg-white/8 rounded-xl w-20" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Offline / Timeout Retry State */}
       {hasTimedOut && (!products || products.length === 0) && (
-        <div className="container mx-auto px-4 py-8 text-center">
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-yellow-800 dark:text-yellow-200 mb-2">
-              Đang tải dữ liệu...
+        <div className="max-w-xl mx-auto px-4 py-10">
+          <div className="card-3d p-7 text-center space-y-3">
+            <h2 className="font-display text-xl font-extrabold text-stone-900 dark:text-white">
+              Đang đánh thức máy chủ dữ liệu...
             </h2>
-            <p className="text-yellow-700 dark:text-yellow-300">
-              Vui lòng chờ hoặc thử tải lại trang nếu mất quá nhiều thời gian.
+            <p className="text-sm text-stone-500 dark:text-stone-400">
+              Máy chủ API có thể mất vài giây khởi động sau thời gian nghỉ. Hãy bấm tải lại để cập
+              nhật kệ hàng mới nhất.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
+              className="btn-3d-green px-5 py-2.5 rounded-xl text-sm mx-auto"
             >
-              Tải lại trang
+              <RefreshCw size={15} />
+              <span>Tải lại kệ hàng</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Flash Sale Section - Load immediately for high priority content */}
-      <LazySection
-        threshold={0.2}
-        rootMargin="100px"
-        placeholder={
-          <div className="min-h-[300px] flex items-center justify-center">
-            <LoadingSpinner size="lg" />
-          </div>
-        }
-      >
-        <div className={`max-w-7xl mx-auto ${isMobile ? 'px-2 py-4' : 'px-4 py-6'}`}>
-          <FlashSaleSection />
-        </div>
-      </LazySection>
+      {/* Dynamic Sale Banner (if active in DB) + Sale Section */}
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+        <SaleBanner />
+      </div>
+      <SaleSection saleProducts={saleProducts} handleAddToCart={handleAddToCart} />
 
-      {/* Sale Banner - Eye-catching sale section */}
-      <LazySection
-        threshold={0.1}
-        rootMargin="50px"
-        delay={100}
-        placeholder={
-          <div className="min-h-[200px] flex items-center justify-center">
-            <LoadingSpinner />
-          </div>
-        }
-      >
-        <div className={`max-w-7xl mx-auto ${isMobile ? 'px-2 py-4 mt-4' : 'px-4 py-8 mt-8'}`}>
-          <SaleBanner className={isMobile ? 'mb-4' : 'mb-8'} />
-        </div>
+      {/* Featured Products */}
+      <FeaturedProductsSection
+        featuredProducts={featuredProducts}
+        handleAddToCart={handleAddToCart}
+      />
 
-        <SaleSection saleProducts={saleProducts} handleAddToCart={handleAddToCart} />
-      </LazySection>
+      {/* Dynamic Category Banners (if active in DB) + 3D Category Shelves */}
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+        <CategoryBanner />
+      </div>
+      <CategoriesSection
+        getProductsByCategory={getProductsByCategory}
+        handleAddToCart={handleAddToCart}
+        products={products}
+        sections={categorySections}
+      />
 
-      {/* Featured Banner - Highlight featured products */}
-      <LazySection
-        threshold={0.1}
-        rootMargin="50px"
-        delay={200}
-        placeholder={
-          <div className="min-h-[300px] flex items-center justify-center">
-            <LoadingSpinner />
-          </div>
-        }
-      >
-        <div className={`max-w-7xl mx-auto ${isMobile ? 'px-2 py-3' : 'px-4 py-6'}`}>
-          <FeaturedBanner className={isMobile ? 'mb-4' : 'mb-8'} />
-        </div>
-
-        <FeaturedProductsSection
-          featuredProducts={featuredProducts}
-          handleAddToCart={handleAddToCart}
-        />
-      </LazySection>
-
-      {/* Category Banner - Compact version */}
-      <LazySection
-        threshold={0.1}
-        rootMargin="50px"
-        delay={300}
-        placeholder={
-          <div className="min-h-[400px] flex items-center justify-center">
-            <LoadingSpinner />
-          </div>
-        }
-      >
-        <div className={`max-w-7xl mx-auto ${isMobile ? 'px-2 py-3' : 'px-4 py-6'}`}>
-          <CategoryBanner className={`max-w-7xl mx-auto ${isMobile ? 'px-2' : 'px-4'}`} />
-        </div>
-
-        {/* Section banner for categories */}
-        <div className={`max-w-7xl mx-auto ${isMobile ? 'px-4 mb-3' : 'px-8 mb-6'}`}>
-          <SectionBanner
-            sectionType="categories"
-            className={isMobile ? 'h-16 shadow-md' : 'h-20 shadow-lg'}
-          />
-        </div>
-
-        <CategoriesSection
-          getProductsByCategory={getProductsByCategory}
-          handleAddToCart={handleAddToCart}
-          products={products}
-          sections={categorySections}
-        />
-      </LazySection>
-
-      {/* Testimonials Section */}
-      <LazySection
-        threshold={0.1}
-        rootMargin="50px"
-        delay={400}
-        placeholder={
-          <div className="min-h-[200px] flex items-center justify-center">
-            <LoadingSpinner />
-          </div>
-        }
-      >
-        <TestimonialsSection testimonials={testimonials} />
-      </LazySection>
-
-      {/* Footer Banner - Full width at bottom */}
-      <LazySection
-        threshold={0.1}
-        rootMargin="50px"
-        delay={500}
-        placeholder={
-          <div className="min-h-[100px] flex items-center justify-center">
-            <LoadingSpinner />
-          </div>
-        }
-      >
-        <div
-          className={`w-full ${isMobile ? 'px-2 py-4' : 'px-4 py-8'} bg-gray-50 dark:bg-gray-800`}
-        >
-          <FooterBanner />
-        </div>
-      </LazySection>
+      {/* Verified Customer Reviews */}
+      <TestimonialsSection testimonials={testimonials} />
     </div>
   );
 });
+
+Home.displayName = 'Home';
 
 export default Home;

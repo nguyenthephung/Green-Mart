@@ -1,278 +1,256 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Flame, Clock, Zap, ArrowRight } from 'lucide-react';
 import { useFlashSaleStore } from '../../stores/useFlashSaleStore';
-import { useBannerStore } from '../../stores/useBannerStore';
-import { useCategoryStore } from '../../stores/useCategoryStore';
-import { Flame, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const GuestFlashSalePage: React.FC = () => {
-  const { activeFlashSales, upcomingFlashSales, fetchActiveFlashSales, fetchUpcomingFlashSales } =
-    useFlashSaleStore();
-  const { banners, fetchBanners } = useBannerStore();
-  const { categories, fetchCategories } = useCategoryStore();
-  const [currentIndexes, setCurrentIndexes] = useState<Record<string, number>>({});
-  const [filterType, setFilterType] = useState<'active' | 'upcoming'>('active');
-  const productsPerView = 5;
   const navigate = useNavigate();
+  const {
+    activeFlashSales,
+    upcomingFlashSales,
+    loading,
+    fetchActiveFlashSales,
+    fetchUpcomingFlashSales,
+  } = useFlashSaleStore();
+
+  const [tab, setTab] = useState<'active' | 'upcoming'>('active');
+  const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
-    if (filterType === 'active') {
-      fetchActiveFlashSales();
-    } else {
-      fetchUpcomingFlashSales();
-    }
-    fetchBanners();
-    fetchCategories();
-  }, [filterType, fetchActiveFlashSales, fetchUpcomingFlashSales, fetchBanners, fetchCategories]);
+    fetchActiveFlashSales();
+    fetchUpcomingFlashSales();
+  }, [fetchActiveFlashSales, fetchUpcomingFlashSales]);
 
-  // Lấy banner category cho từng danh mục
-  const categoryBanners = useMemo(() => {
-    const map: Record<string, any> = {};
-    banners.forEach(b => {
-      if (b.position === 'category' && b.categoryId) {
-        map[b.categoryId] = b;
-      }
-    });
-    return map;
-  }, [banners]);
-
-  // Gom flash sale cho từng category cha (bao gồm cả sub), tách section theo từng flash sale (khung giờ)
-  const salesByCategory = useMemo(() => {
-    const result: Record<string, any[]> = {};
-    const sourceSales = filterType === 'active' ? activeFlashSales : upcomingFlashSales;
-    categories.forEach((cat: any) => {
-      const allNames = [cat.name, ...(cat.subs || [])];
-      const flashSalesForCat = sourceSales.filter((sale: any) =>
-        sale.products.some((p: any) => {
-          const prodCat = p.product?.category;
-          return prodCat && allNames.includes(prodCat);
-        })
-      );
-      result[cat.name] = flashSalesForCat;
-    });
-    return result;
-  }, [activeFlashSales, upcomingFlashSales, categories, filterType]);
-
-  // Countdown cho từng flash sale, cập nhật mỗi giây
-  const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const getTimeLeft = (sale: any) => {
-    const endTime = new Date(sale.endTime).getTime();
-    const difference = endTime - now;
-    if (difference <= 0) return { hours: 0, minutes: 0, seconds: 0 };
-    const hours = Math.floor(difference / (1000 * 60 * 60));
-    const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-    return { hours, minutes, seconds };
+  const getTimeParts = (targetIso: string) => {
+    const diff = Math.max(0, new Date(targetIso).getTime() - now);
+    return {
+      hours: Math.floor(diff / (1000 * 60 * 60)),
+      minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
+      seconds: Math.floor((diff % (1000 * 60)) / 1000),
+    };
   };
 
-  // Đã tách section theo từng flash sale, không cần nextProducts/prevProducts cho category nữa
+  const salesList = tab === 'active' ? activeFlashSales : upcomingFlashSales;
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-yellow-50 via-orange-50 to-red-50 py-0">
-      <div className="w-full px-0">
-        <h1 className="text-4xl font-black text-center mb-8 text-orange-700 tracking-tight py-8 bg-gradient-to-r from-orange-100 to-yellow-100">
-          FLASH SALE HOT NHẤT
-        </h1>
-        <div className="flex justify-center gap-4 mb-8">
-          <button
-            className={`px-6 py-3 rounded-full font-bold text-lg transition-all duration-300 shadow-lg ${filterType === 'active' ? 'bg-gradient-to-r from-red-500 to-orange-500 text-white scale-105' : 'bg-gray-100 text-gray-700 hover:bg-orange-50'}`}
-            onClick={() => setFilterType('active')}
-          >
-            Đang diễn ra
-          </button>
-          <button
-            className={`px-6 py-3 rounded-full font-bold text-lg transition-all duration-300 shadow-lg ${filterType === 'upcoming' ? 'bg-gradient-to-r from-yellow-400 to-orange-400 text-white scale-105' : 'bg-gray-100 text-gray-700 hover:bg-yellow-50'}`}
-            onClick={() => setFilterType('upcoming')}
-          >
-            Sắp diễn ra
-          </button>
+    <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#0E1311]">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Hero Stage */}
+        <div className="rounded-3xl p-7 sm:p-10 bg-gradient-to-br from-[#26120D] via-[#3F170F] to-[#1A0E0B] text-white shadow-[0_6px_0_#130906,0_24px_48px_-12px_rgba(154,52,18,0.38)] border border-orange-500/25 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-orange-600 text-white text-xs font-extrabold uppercase tracking-wider">
+              <Flame size={14} className="fill-current" />
+              <span>Khung giờ vàng mỗi ngày</span>
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold">
+              Săn Flash Deal Thực Phẩm Tươi
+            </h1>
+            <p className="text-sm text-orange-100/80 max-w-xl">
+              Số lượng giới hạn theo từng khung giờ. Đặt nhanh để giữ mức giá ưu đãi tốt nhất trong
+              ngày.
+            </p>
+          </div>
+
+          {/* Toggle Pills */}
+          <div className="inline-flex p-1.5 rounded-2xl bg-black/30 border border-white/10 w-fit">
+            <button
+              onClick={() => setTab('active')}
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                tab === 'active'
+                  ? 'bg-orange-500 text-white shadow-[0_2px_0_#9a3412]'
+                  : 'text-orange-100/75 hover:text-white'
+              }`}
+            >
+              Đang diễn ra ({activeFlashSales.length})
+            </button>
+            <button
+              onClick={() => setTab('upcoming')}
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                tab === 'upcoming'
+                  ? 'bg-orange-500 text-white shadow-[0_2px_0_#9a3412]'
+                  : 'text-orange-100/75 hover:text-white'
+              }`}
+            >
+              Sắp mở bán ({upcomingFlashSales.length})
+            </button>
+          </div>
         </div>
-        {categories.map(cat => (
-          <section key={cat._id} className="w-full mb-16">
-            {/* Banner category */}
-            {categoryBanners[cat.id] && (
-              <div className="mb-6 flex justify-center w-full">
-                <img
-                  src={categoryBanners[cat.id].imageUrl}
-                  alt={categoryBanners[cat.id].title}
-                  className="rounded-2xl shadow-2xl max-h-56 object-cover w-full"
-                />
+
+        {/* Content */}
+        {loading && salesList.length === 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="card-3d p-4 space-y-3 animate-pulse">
+                <div className="aspect-square rounded-2xl bg-stone-200/70 dark:bg-white/8" />
+                <div className="h-4 bg-stone-200/70 dark:bg-white/8 rounded w-3/4" />
+                <div className="h-5 bg-stone-200/70 dark:bg-white/8 rounded w-1/2" />
               </div>
-            )}
-            <h2 className="text-3xl font-bold text-orange-700 mb-6 text-center tracking-wide uppercase">
-              {cat.name}
+            ))}
+          </div>
+        ) : salesList.length === 0 ? (
+          <div className="card-3d p-12 text-center max-w-lg mx-auto my-8 space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-orange-500/12 text-orange-600 flex items-center justify-center mx-auto">
+              <Clock size={26} />
+            </div>
+            <h2 className="font-display text-2xl font-extrabold text-stone-900 dark:text-white">
+              {tab === 'active'
+                ? 'Hiện chưa có khung giờ Flash Deal đang mở'
+                : 'Chưa có lịch Flash Deal sắp tới'}
             </h2>
-            {/* Section cho từng flash sale (khung giờ) */}
-            {salesByCategory[cat.name]?.length ? (
-              salesByCategory[cat.name].map((sale, saleIdx) => {
-                // Lấy các sản phẩm thuộc category này trong flash sale này
-                const allNames = [cat.name, ...(cat.subs || [])];
-                const products = sale.products.filter((p: any) => {
-                  const prodCat = p.product?.category;
-                  return prodCat && allNames.includes(prodCat);
-                });
-                // Ẩn section nếu hết thời gian
-                const time = getTimeLeft(sale);
-                if (
-                  !products.length ||
-                  (time.hours === 0 && time.minutes === 0 && time.seconds === 0)
-                )
-                  return null;
-                return (
-                  <div
-                    key={sale._id + '-' + saleIdx}
-                    className="relative w-full bg-gradient-to-r from-orange-100 to-yellow-100 rounded-2xl shadow-2xl p-8 flex flex-col items-center mb-8"
-                  >
-                    {/* Countdown cho khung giờ này */}
-                    <div className="flex items-center gap-4 mb-6 justify-center">
-                      <Flame className="w-8 h-8 text-yellow-500 animate-pulse" />
-                      <span className="font-bold text-orange-700 text-lg">
+            <p className="text-sm text-stone-500 dark:text-stone-400">
+              Trong lúc chờ khung giờ vàng tiếp theo, bạn vẫn có thể săn hàng loạt thực phẩm đang
+              giảm giá trực tiếp trên kệ khuyến mãi.
+            </p>
+            <button
+              onClick={() => navigate('/category?sale=true')}
+              className="btn-3d-orange px-6 py-3 rounded-2xl text-sm mx-auto"
+            >
+              <span>Xem kệ hàng đang giảm giá</span>
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-10">
+            {salesList.map((sale: any) => {
+              const targetIso = tab === 'active' ? sale.endTime : sale.startTime;
+              const time = getTimeParts(targetIso);
+              const validProducts = (sale.products || []).filter(
+                (p: any) => (p.quantity || 0) - (p.sold || 0) > 0
+              );
+
+              if (validProducts.length === 0) return null;
+
+              return (
+                <section key={sale._id} className="card-3d p-6 sm:p-7 space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-200/80 dark:border-white/10">
+                    <div>
+                      <h2 className="font-display text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white">
+                        {sale.name}
+                      </h2>
+                      <p className="text-xs font-semibold text-stone-500 mt-0.5">
                         Khung giờ:{' '}
-                        {`${new Date(sale.startTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} - ${new Date(sale.endTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`}
+                        {new Date(sale.startTime).toLocaleTimeString('vi-VN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}{' '}
+                        –{' '}
+                        {new Date(sale.endTime).toLocaleTimeString('vi-VN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-stone-500">
+                        {tab === 'active' ? 'Kết thúc sau:' : 'Mở bán sau:'}
                       </span>
-                      <span className="font-semibold text-orange-600">Kết thúc trong:</span>
-                      <div className="flex gap-1">
-                        <span className="bg-orange-400 text-white px-3 py-2 rounded text-lg font-mono min-w-[2rem] text-center shadow-lg">
+                      <div className="flex items-center gap-1 font-mono text-xs font-extrabold">
+                        <span className="px-2.5 py-1.5 rounded-lg bg-[#0F3D2E] text-white">
                           {String(time.hours).padStart(2, '0')}
                         </span>
-                        <span className="text-orange-700 font-bold text-lg">:</span>
-                        <span className="bg-orange-400 text-white px-3 py-2 rounded text-lg font-mono min-w-[2rem] text-center shadow-lg">
+                        <span>:</span>
+                        <span className="px-2.5 py-1.5 rounded-lg bg-[#0F3D2E] text-white">
                           {String(time.minutes).padStart(2, '0')}
                         </span>
-                        <span className="text-orange-700 font-bold text-lg">:</span>
-                        <span className="bg-orange-400 text-white px-3 py-2 rounded text-lg font-mono min-w-[2rem] text-center shadow-lg">
+                        <span>:</span>
+                        <span className="px-2.5 py-1.5 rounded-lg bg-orange-600 text-white">
                           {String(time.seconds).padStart(2, '0')}
                         </span>
                       </div>
                     </div>
-                    <div className="flex gap-6 overflow-x-auto scrollbar-thin scrollbar-thumb-orange-300 scrollbar-track-orange-100 w-full justify-center">
-                      {products
-                        .slice(
-                          currentIndexes[cat.name + '-' + sale._id] || 0,
-                          (currentIndexes[cat.name + '-' + sale._id] || 0) + productsPerView
-                        )
-                        .map((product: any, idx: any) => {
-                          const available = (product.quantity || 0) - (product.sold || 0) > 0;
-                          if (!available) return null;
-                          const handleClick = () => {
-                            if (filterType === 'active') {
-                              navigate(`/productdetail/${product.productId}`, {
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                    {validProducts.map((item: any, idx: number) => {
+                      const remaining = (item.quantity || 0) - (item.sold || 0);
+                      const soldPct =
+                        item.quantity > 0
+                          ? Math.min(100, Math.round(((item.sold || 0) / item.quantity) * 100))
+                          : 0;
+
+                      return (
+                        <div
+                          key={`${sale._id}-${idx}`}
+                          onClick={() => {
+                            if (tab === 'active') {
+                              navigate(`/productdetail/${item.productId}`, {
                                 state: {
                                   flashSale: {
                                     flashSaleId: sale._id,
-                                    flashSalePrice: product.flashSalePrice,
-                                    originalPrice: product.originalPrice,
-                                    discountPercentage: product.discountPercentage,
-                                    quantity: product.quantity,
-                                    sold: product.sold,
+                                    flashSalePrice: item.flashSalePrice,
+                                    originalPrice: item.originalPrice,
+                                    discountPercentage: item.discountPercentage,
+                                    quantity: item.quantity,
+                                    sold: item.sold,
                                     endTime: sale.endTime,
                                   },
                                 },
                               });
                             } else {
-                              navigate(`/productdetail/${product.productId}`);
+                              navigate(`/productdetail/${item.productId}`);
                             }
-                          };
-                          return (
-                            <div
-                              key={sale._id + '-' + idx}
-                              onClick={handleClick}
-                              className="min-w-[240px] max-w-[240px] bg-white rounded-2xl p-6 cursor-pointer hover:shadow-2xl transform hover:scale-105 transition-all duration-200 border-2 border-orange-200 flex flex-col items-center"
-                            >
-                              <img
-                                src={product.product?.image || '/placeholder-image.jpg'}
-                                alt={product.product?.name || 'Product'}
-                                className="w-full h-40 object-cover rounded-xl mb-3 shadow-lg"
+                          }}
+                          className="card-3d card-3d-hover p-3.5 cursor-pointer flex flex-col"
+                        >
+                          <div className="pedestal-3d relative aspect-square overflow-hidden p-2 mb-3">
+                            <img
+                              src={item.product?.image || '/logo.jpg'}
+                              alt={item.product?.name || 'Deal'}
+                              className="w-full h-full object-cover rounded-xl"
+                            />
+                            <span className="absolute top-2 left-2 inline-flex items-center gap-0.5 px-2.5 py-1 rounded-lg bg-orange-600 text-white text-[11px] font-extrabold shadow-[0_2px_0_#9a3412]">
+                              <Zap size={11} className="fill-current" />-
+                              {item.discountPercentage || 0}%
+                            </span>
+                          </div>
+
+                          <h3 className="text-sm font-bold text-stone-900 dark:text-white line-clamp-2 min-h-[40px]">
+                            {item.product?.name || 'Sản phẩm Flash Sale'}
+                          </h3>
+
+                          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
+                            <span className="text-lg font-extrabold text-rose-600 dark:text-rose-400">
+                              {Number(item.flashSalePrice || 0).toLocaleString('vi-VN')}₫
+                            </span>
+                            <span className="text-xs text-stone-400 line-through">
+                              {Number(item.originalPrice || 0).toLocaleString('vi-VN')}₫
+                            </span>
+                          </div>
+
+                          <div className="mt-3 space-y-1.5">
+                            <div className="w-full h-2 rounded-full bg-stone-200 dark:bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-orange-500 to-rose-600"
+                                style={{ width: `${Math.max(12, soldPct)}%` }}
                               />
-                              <h3
-                                className="font-bold text-orange-700 mb-2 text-base text-center max-w-[220px] overflow-hidden whitespace-normal break-words line-clamp-2"
-                                style={{
-                                  display: '-webkit-box',
-                                  WebkitLineClamp: 2,
-                                  WebkitBoxOrient: 'vertical',
-                                }}
-                              >
-                                {product.product?.name || 'Sản phẩm không tên'}
-                              </h3>
-                              <div className="flex flex-col gap-1 mb-3 items-center">
-                                <span className="text-red-600 font-bold text-xl">
-                                  {product.flashSalePrice?.toLocaleString('vi-VN')}₫
-                                </span>
-                                <span className="text-gray-400 line-through text-sm">
-                                  {product.originalPrice?.toLocaleString('vi-VN')}₫
-                                </span>
-                              </div>
-                              <div className="mb-3 w-full">
-                                <div className="flex justify-between text-xs text-gray-600 mb-1">
-                                  <span>Đã bán {product.sold || 0}</span>
-                                  <span>Còn {(product.quantity || 0) - (product.sold || 0)}</span>
-                                </div>
-                                <div className="w-full bg-gray-200 rounded-full h-2">
-                                  <div
-                                    className="bg-gradient-to-r from-orange-400 to-red-500 h-2 rounded-full"
-                                    style={{
-                                      width: `${product.quantity > 0 ? (product.sold / product.quantity) * 100 : 0}%`,
-                                    }}
-                                  />
-                                </div>
-                              </div>
                             </div>
-                          );
-                        })}
-                    </div>
-                    {/* Navigation buttons */}
-                    {products.length > productsPerView && (
-                      <>
-                        <button
-                          onClick={() =>
-                            setCurrentIndexes(idx => ({
-                              ...idx,
-                              [cat.name + '-' + sale._id]: Math.max(
-                                (idx[cat.name + '-' + sale._id] || 0) - 1,
-                                0
-                              ),
-                            }))
-                          }
-                          disabled={(currentIndexes[cat.name + '-' + sale._id] || 0) === 0}
-                          className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-orange-400 hover:bg-orange-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-full p-3 transition-all duration-200 shadow-lg"
-                        >
-                          <ChevronLeft className="w-6 h-6 text-white" />
-                        </button>
-                        <button
-                          onClick={() =>
-                            setCurrentIndexes(idx => ({
-                              ...idx,
-                              [cat.name + '-' + sale._id]: Math.min(
-                                (idx[cat.name + '-' + sale._id] || 0) + 1,
-                                products.length - productsPerView
-                              ),
-                            }))
-                          }
-                          disabled={
-                            (currentIndexes[cat.name + '-' + sale._id] || 0) >=
-                            products.length - productsPerView
-                          }
-                          className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 bg-orange-400 hover:bg-orange-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-full p-3 transition-all duration-200 shadow-lg"
-                        >
-                          <ChevronRight className="w-6 h-6 text-white" />
-                        </button>
-                      </>
-                    )}
+                            <div className="flex justify-between text-[11px] font-semibold text-stone-500">
+                              <span>Đã bán {item.sold || 0}</span>
+                              <span className="text-orange-600 font-bold">Còn {remaining}</span>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="btn-3d-orange w-full py-2.5 rounded-xl text-xs mt-3"
+                          >
+                            {tab === 'active' ? 'Săn ngay' : 'Xem trước'}
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
-                );
-              })
-            ) : (
-              <div className="text-center text-gray-400 italic">
-                Chưa có flash sale cho danh mục này
-              </div>
-            )}
-          </section>
-        ))}
+                </section>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

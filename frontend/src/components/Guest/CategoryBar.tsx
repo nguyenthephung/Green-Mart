@@ -1,205 +1,163 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useCategoryStore } from '../../stores/useCategoryStore';
 import { useState, useEffect, useRef } from 'react';
-import { ChevronDown, Menu, X, Tag } from 'lucide-react';
-import { useResponsive } from '../../hooks/useResponsive';
+import { ChevronDown, Flame, LayoutGrid, Sparkles, Tag } from 'lucide-react';
 
 const hiddenOnRoutes = [
   '/login',
   '/register',
   '/admin',
   '/checkout',
-  '/category',
   '/accountdetail',
   '/myorder',
   '/myaddress',
   '/notification-settings',
   '/myvoucher',
-  '/mycart',
   '/payment-result',
   '/guest-checkout',
+  '/order-success',
+  '/guest-order-success',
 ];
 
 const CategoryBar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const categories = useCategoryStore(state => state.categories);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeParent, setActiveParent] = useState<string | null>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
-  // Responsive hook
-  const { isMobile } = useResponsive();
-
-  // Đóng dropdown khi click bên ngoài
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setActiveParent(null);
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Đóng mobile menu khi chuyển trang
   useEffect(() => {
-    setIsMobileMenuOpen(false);
     setActiveParent(null);
   }, [location.pathname]);
 
-  // Ẩn trên các trang đặc biệt (sau tất cả hook và effect)
   if (hiddenOnRoutes.some(route => location.pathname.startsWith(route))) return null;
 
-  const handleParentClick = (categoryId: string, categoryName: string) => {
-    const category = categories.find(cat => cat.id === categoryId);
-
-    // Nếu có danh mục con, toggle dropdown
-    if (category?.subs && category.subs.length > 0) {
-      setActiveParent(activeParent === categoryId ? null : categoryId);
-    } else {
-      // Nếu không có danh mục con, chuyển đến trang danh mục
-      navigate(`/category/${categoryName}`);
-      setActiveParent(null);
-    }
-  };
-
-  const handleSubClick = (subName: string) => {
-    navigate(`/category/${subName}`);
-    setActiveParent(null);
-    setIsMobileMenuOpen(false);
-  };
+  const activeCategories = categories.filter(c => c.status === 'active');
 
   return (
-    <div className="relative">
-      {/* Category Bar */}
-      <div className="z-30 w-full bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm shadow-lg border-b border-gray-200 dark:border-gray-700 transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Mobile Menu Button */}
-          <div
-            className={`${isMobile ? 'flex' : 'lg:hidden flex'} items-center justify-between py-3`}
-          >
-            <div className="flex items-center gap-2">
-              <Tag className="text-emerald-600" size={isMobile ? 18 : 20} />
-              <span
-                className={`font-semibold text-gray-800 dark:text-gray-200 ${isMobile ? 'text-sm' : ''}`}
-              >
-                Danh mục sản phẩm
-              </span>
-            </div>
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`${isMobile ? 'p-1.5' : 'p-2'} rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors`}
-              aria-label={isMobileMenuOpen ? 'Đóng menu danh mục' : 'Mở menu danh mục'}
-            >
-              {isMobileMenuOpen ? (
-                <X className="text-gray-600 dark:text-gray-400" size={isMobile ? 18 : 20} />
-              ) : (
-                <Menu className="text-gray-600 dark:text-gray-400" size={isMobile ? 18 : 20} />
-              )}
-            </button>
-          </div>
-
-          {/* Desktop Menu */}
-          <nav className="hidden lg:block py-4" ref={dropdownRef}>
-            <div className="flex items-center gap-1">
-              {categories.map(category => (
-                <div key={category.id} className="relative">
-                  <button
-                    onClick={() => handleParentClick(category.id, category.name)}
-                    className={`group inline-flex items-center gap-1 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 ${
-                      activeParent === category.id
-                        ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 shadow-md'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-app-secondary dark:hover:bg-app-secondary hover:text-emerald-600 dark:hover:text-emerald-300'
-                    }`}
-                  >
-                    <span>{category.name}</span>
-                    {category.subs && category.subs.length > 0 && (
-                      <ChevronDown
-                        size={14}
-                        className={`transition-transform duration-200 ${
-                          activeParent === category.id ? 'rotate-180' : ''
-                        }`}
-                      />
-                    )}
-                  </button>
-
-                  {/* Desktop Dropdown */}
-                  {activeParent === category.id && category.subs && category.subs.length > 0 && (
-                    <div className="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-600 py-2 z-50 animate-in slide-in-from-top-2 duration-200">
-                      <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide border-b border-gray-200 dark:border-gray-600">
-                        {category.name}
-                      </div>
-                      {category.subs.map((sub, subIndex) => (
-                        <button
-                          key={subIndex}
-                          onClick={e => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleSubClick(sub);
-                          }}
-                          className="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-emerald-600 dark:hover:bg-emerald-900/30 hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors duration-150 first:rounded-t-lg last:rounded-b-lg"
-                        >
-                          {sub}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </nav>
-
-          {/* Mobile Menu */}
-          <div
-            className={`${isMobile ? 'block' : 'lg:hidden'} overflow-hidden transition-all duration-300 ${
-              isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+    <div
+      ref={navRef}
+      className="hidden lg:block border-t border-stone-200/80 dark:border-white/10 bg-[#FAF9F5]/95 dark:bg-[#121916]/95"
+    >
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+        <nav className="flex items-center gap-1.5 py-2 overflow-visible flex-wrap">
+          {/* All Products Pill */}
+          <button
+            onClick={() => navigate('/category')}
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
+              location.pathname === '/category'
+                ? 'bg-[#0F3D2E] text-white shadow-sm'
+                : 'bg-stone-200/60 dark:bg-white/8 text-stone-800 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-white/15'
             }`}
           >
-            <div className={`${isMobile ? 'py-3 space-y-1' : 'py-4 space-y-2'}`}>
-              {categories.map(category => (
-                <div key={category.id} className="space-y-1">
-                  <button
-                    onClick={() => handleParentClick(category.id, category.name)}
-                    className={`w-full flex items-center justify-between ${isMobile ? 'px-3 py-2.5' : 'px-4 py-3'} rounded-lg text-left font-medium transition-all duration-200 ${
-                      activeParent === category.id
-                        ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
-                        : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
-                  >
-                    <span className={isMobile ? 'text-sm' : ''}>{category.name}</span>
-                    {category.subs && category.subs.length > 0 && (
-                      <ChevronDown
-                        size={isMobile ? 14 : 16}
-                        className={`transition-transform duration-200 ${
-                          activeParent === category.id ? 'rotate-180' : ''
-                        }`}
-                      />
-                    )}
-                  </button>
+            <LayoutGrid size={14} className="text-emerald-600 dark:text-emerald-400" />
+            <span>Tất cả ngành hàng</span>
+          </button>
 
-                  {/* Mobile Submenu */}
-                  {activeParent === category.id && category.subs && category.subs.length > 0 && (
-                    <div
-                      className={`${isMobile ? 'ml-3 space-y-0.5' : 'ml-4 space-y-1'} animate-in slide-in-from-top-2 duration-200`}
-                    >
-                      {category.subs.map((sub, subIndex) => (
-                        <button
-                          key={subIndex}
-                          onClick={() => handleSubClick(sub)}
-                          className={`w-full text-left ${isMobile ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm'} text-gray-600 dark:text-gray-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-600 dark:hover:text-emerald-300 rounded-lg transition-colors duration-150`}
-                        >
-                          {sub}
-                        </button>
-                      ))}
-                    </div>
+          {/* Flash Sale Pill */}
+          <button
+            onClick={() => navigate('/flash-sale')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[13px] font-bold transition-all cursor-pointer ${
+              location.pathname.startsWith('/flash-sale')
+                ? 'bg-orange-600 text-white shadow-sm'
+                : 'bg-orange-500/10 text-orange-700 dark:text-orange-400 hover:bg-orange-500/20'
+            }`}
+          >
+            <Flame size={14} className="fill-current" />
+            <span>Flash Deal</span>
+          </button>
+
+          {/* Sale Filter Pill */}
+          <button
+            onClick={() => navigate('/category?sale=true')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+          >
+            <Tag size={13} />
+            <span>Khuyến mãi hôm nay</span>
+          </button>
+
+          <div className="h-4 w-px bg-stone-300/80 dark:bg-white/10 mx-1" />
+
+          {/* Dynamic Parent Categories with 3D Dropdown */}
+          {activeCategories.slice(0, 7).map(category => {
+            const hasSubs = Array.isArray(category.subs) && category.subs.length > 0;
+            const isOpen = activeParent === category.id;
+            const isActiveRoute = decodeURIComponent(location.pathname).includes(category.name);
+
+            return (
+              <div
+                key={category.id}
+                className="relative"
+                onMouseEnter={() => hasSubs && setActiveParent(category.id)}
+                onMouseLeave={() => hasSubs && setActiveParent(null)}
+              >
+                <button
+                  onClick={() => {
+                    navigate(`/category/${encodeURIComponent(category.name)}`);
+                    setActiveParent(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-medium transition-all cursor-pointer ${
+                    isOpen || isActiveRoute
+                      ? 'bg-white dark:bg-white/10 text-emerald-700 dark:text-emerald-300 shadow-xs ring-1 ring-stone-200/80 dark:ring-white/10 font-semibold'
+                      : 'text-stone-700 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-white/80 dark:hover:bg-white/5'
+                  }`}
+                >
+                  <span>{category.name}</span>
+                  {hasSubs && (
+                    <ChevronDown
+                      size={13}
+                      className={`opacity-70 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-emerald-600' : ''
+                      }`}
+                    />
                   )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+                </button>
+
+                {/* Clean 3D Elevated Subcategory Panel */}
+                {isOpen && hasSubs && (
+                  <div className="absolute top-full left-0 pt-2 z-50 w-64">
+                    <div className="card-3d p-2 bg-white dark:bg-[#18211D]">
+                      <div className="px-3 py-2 border-b border-stone-100 dark:border-white/10 flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-400">
+                          {category.name}
+                        </span>
+                        <Sparkles size={12} className="text-emerald-500" />
+                      </div>
+                      <div className="py-1 max-h-72 overflow-y-auto">
+                        {category.subs.map((sub, idx) => (
+                          <button
+                            key={idx}
+                            onClick={e => {
+                              e.stopPropagation();
+                              navigate(`/category/${encodeURIComponent(sub)}`);
+                              setActiveParent(null);
+                            }}
+                            className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium text-stone-700 dark:text-stone-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-center justify-between group cursor-pointer"
+                          >
+                            <span>{sub}</span>
+                            <span className="text-xs opacity-0 group-hover:opacity-100 text-emerald-600 transition-opacity">
+                              →
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );

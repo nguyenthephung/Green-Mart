@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { useToastStore } from '../../stores/useToastStore';
+import { useNewToastStore } from '../../stores/useNewToastStore';
 import { useFileUpload } from '../../hooks/useFileUpload';
 
 interface ImageUploadProps {
@@ -27,7 +27,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const [preview, setPreview] = useState<string>(value);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { showSuccess, showError } = useToastStore();
+  const { showSuccess, showError } = useNewToastStore();
   const { uploadFile } = useFileUpload();
 
   // Determine upload type based on context

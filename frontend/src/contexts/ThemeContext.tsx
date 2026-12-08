@@ -23,20 +23,13 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = memo(({ children }) => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    // Đọc theme từ localStorage ngay lập tức để tránh layout shift
+  const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('greenmart-theme') as Theme;
-      if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark')) {
+      if (savedTheme === 'light' || savedTheme === 'dark') {
         return savedTheme;
       }
-
-      // Kiểm tra system preference
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
     }
-
     return 'light';
   });
 
@@ -44,42 +37,29 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = memo(({ children }) =
     const root = window.document.documentElement;
     const body = window.document.body;
 
-    // Remove existing theme classes
     root.classList.remove('light', 'dark');
     body.classList.remove('light', 'dark');
 
-    // Add new theme class to both html and body
     root.classList.add(theme);
     body.classList.add(theme);
 
-    // Save to localStorage
     localStorage.setItem('greenmart-theme', theme);
 
-    // Update meta theme-color for mobile browsers
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', theme === 'dark' ? '#1f2937' : '#ffffff');
+      metaThemeColor.setAttribute('content', theme === 'dark' ? '#0E1311' : '#FAF9F5');
     }
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prevTheme => {
-      const newTheme = prevTheme === 'light' ? 'dark' : 'light';
-      return newTheme;
-    });
+    setThemeState(prev => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  const handleTheme = (newTheme: Theme) => {
-    setTheme(newTheme);
-  };
-
-  const value = {
-    theme,
-    toggleTheme,
-    setTheme: handleTheme,
-  };
-
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme: setThemeState }}>
+      {children}
+    </ThemeContext.Provider>
+  );
 });
 
 ThemeProvider.displayName = 'ThemeProvider';

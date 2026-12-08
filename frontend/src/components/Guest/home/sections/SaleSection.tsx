@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FireIcon } from '@heroicons/react/24/solid';
+import { ArrowRight, Tag } from 'lucide-react';
 import ProductCard from '../ProductCard';
 
 interface SaleSectionProps {
@@ -10,30 +10,35 @@ interface SaleSectionProps {
 
 const SaleSection: React.FC<SaleSectionProps> = ({ saleProducts, handleAddToCart }) => {
   if (!saleProducts.length) return null;
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
-      <div className="text-center mb-12 min-h-[200px] flex flex-col justify-center">
-        <div className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-red-500 to-pink-500 rounded-full text-white font-bold text-lg shadow-xl mb-4">
-          <FireIcon className="w-7 h-7 animate-pulse" />
-          <span>Ưu Đãi Hôm Nay</span>
-          <div className="w-2 h-2 bg-yellow-300 rounded-full animate-ping"></div>
-        </div>
-        <h2 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-red-600 to-pink-600 bg-clip-text text-transparent mb-4 leading-tight">
-          Giảm giá
-        </h2>
-        <p className="text-gray-600 dark:text-gray-300 text-lg max-w-2xl mx-auto">
-          Cơ hội vàng! Giảm giá sốc chỉ có hôm nay. Nhanh tay trước khi hết hàng!
-        </p>
-      </div>
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-        {saleProducts.map(product => (
-          <div key={product.id} className="relative transform-gpu">
-            <div className="absolute top-1 left-1 z-20">
-              <span className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg">
-                🔥 SALE
-              </span>
+    <section className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mb-14">
+      <div className="rounded-[28px] p-5 sm:p-7 bg-gradient-to-b from-[#FFF6EE] to-[#FDFBF7] dark:from-[#1F1915] dark:to-[#161B19] border border-orange-900/10 dark:border-orange-400/15 shadow-[0_12px_32px_-12px_rgba(154,52,18,0.1)]">
+        {/* Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-[0_2px_0_#9f1239]">
+              <Tag size={12} />
+              <span>Giá tốt mỗi ngày</span>
             </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white mt-2.5">
+              Ưu đãi tiết kiệm hôm nay
+            </h2>
+          </div>
+
+          <Link
+            to="/category?sale=true"
+            className="btn-3d-orange px-4 py-2.5 rounded-xl text-xs sm:text-sm"
+          >
+            <span>Xem tất cả ưu đãi</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+          {saleProducts.slice(0, 8).map(product => (
             <ProductCard
+              key={product.id}
               product={{
                 id: product.id,
                 name: product.name,
@@ -48,23 +53,11 @@ const SaleSection: React.FC<SaleSectionProps> = ({ saleProducts, handleAddToCart
               }}
               onAddToCart={handleAddToCart}
               showSaleBadge={true}
-              imageHeight="h-56"
             />
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-      <div className="text-center mt-12">
-        <Link
-          to="/category?sale=true"
-          className="inline-flex items-center gap-3 bg-gradient-to-r from-red-500 to-pink-500 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:scale-105 transition-transform duration-300 shadow-xl"
-        >
-          Xem Tất Cả Ưu Đãi
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </Link>
-      </div>
-    </div>
+    </section>
   );
 };
 

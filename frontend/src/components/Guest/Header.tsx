@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef, memo } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useState, useEffect, useRef, memo, useMemo } from 'react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import {
-  ShoppingCart,
+  ShoppingBag,
   Search,
   User,
-  Home,
   Bell,
   LogOut,
   Heart,
@@ -15,6 +14,11 @@ import {
   Gift,
   Settings,
   Zap,
+  Clock,
+  ShieldCheck,
+  Truck,
+  LayoutDashboard,
+  Package,
 } from 'lucide-react';
 import { useCartStore } from '../../stores/useCartStore';
 import { CartIconWrapper } from '../../hooks/useAddToCartAnimation';
@@ -28,89 +32,100 @@ import ThemeToggle from '../ui/ThemeToggle';
 import CategoryBar from './CategoryBar';
 import LuckyWheelMobile from './Account/LuckyWheelMobile';
 
+const POPULAR_SEARCHES = ['Thịt bò', 'Ba rọi', 'Rau hữu cơ', 'Trái cây', 'Trứng gà', 'Sữa tươi'];
+
 const Header: React.FC = memo(() => {
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showCategoryBar, setShowCategoryBar] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showMobileCategoryMenu, setShowMobileCategoryMenu] = useState(false);
   const [showLuckyWheel, setShowLuckyWheel] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  let dropdownTimeout: NodeJS.Timeout | null = null;
+  const searchWrapRef = useRef<HTMLFormElement>(null);
+  const dropdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const navigate = useNavigate();
   const location = useLocation();
-
-  // Check if current page should hide category bar
-  const shouldHideCategoryBar =
-    location.pathname.includes('order-success') ||
-    location.pathname.includes('guest-order-success');
-
-  // Responsive hook
   const { isMobile } = useResponsive();
-
-  // Categories
   const { categories } = useCategoryStore();
 
-  // Use cartCount selector so Header re-renders when cart changes
+  const cartItems = useCartStore(state => state.items);
   const cartCount = useCartStore(state => state.totalItems);
   const fetchCart = useCartStore(state => state.fetchCart);
+
   const user = useUserStore(state => state.user);
+  const addresses = useUserStore(state => state.addresses);
   const logout = useUserStore(state => state.logout);
-  // Get notification store
+
   const { unreadCount, fetchUnreadCount } = useNotificationStore();
-  // Use reactive wishlist count instead of function
   const wishlistCount = useWishlistStore(state => state.items.length);
 
-  // Fetch cart on mount và khi user thay đổi để đảm bảo count luôn đúng
+  const cartSubtotal = useMemo(() => {
+    return cartItems.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0);
+  }, [cartItems]);
+
+  const activeAddressLabel = useMemo(() => {
+    if (addresses && addresses.length > 0) {
+      const selected = (addresses as any[]).find(a => a.isSelected) || addresses[0];
+      if ((selected as any)?.district) return (selected as any).district;
+    }
+    return 'TP. Hồ Chí Minh';
+  }, [addresses]);
+
   useEffect(() => {
     fetchCart(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  // Fetch cart on mount and khi user thay đổi để đảm bảo count luôn đúng
-  useEffect(() => {
-    fetchCart(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
-
-  // Fetch unread notifications count when user is available
   useEffect(() => {
     if (user) {
       fetchUnreadCount();
-      // Poll every 30 seconds
       const interval = setInterval(fetchUnreadCount, 30000);
       return () => clearInterval(interval);
     }
   }, [user, fetchUnreadCount]);
 
-  // Close user menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
         setShowUserMenu(false);
       }
+      if (searchWrapRef.current && !searchWrapRef.current.contains(event.target as Node)) {
+        setSearchFocused(false);
+      }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    setShowMobileMenu(false);
+    setSearchFocused(false);
+  }, [location.pathname]);
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (searchTerm.trim() !== '') {
+      setSearchFocused(false);
       navigate(`/search?search=${encodeURIComponent(searchTerm.trim())}`);
     }
   };
 
+  const handleQuickKeyword = (kw: string) => {
+    setSearchTerm(kw);
+    setSearchFocused(false);
+    navigate(`/search?search=${encodeURIComponent(kw)}`);
+  };
+
   const handleDropdownEnter = () => {
-    if (dropdownTimeout) clearTimeout(dropdownTimeout);
+    if (dropdownTimerRef.current) clearTimeout(dropdownTimerRef.current);
     setShowDropdown(true);
   };
+
   const handleDropdownLeave = () => {
-    dropdownTimeout = setTimeout(() => setShowDropdown(false), 120);
+    dropdownTimerRef.current = setTimeout(() => setShowDropdown(false), 150);
   };
 
   const handleLogout = async () => {
@@ -120,109 +135,176 @@ const Header: React.FC = memo(() => {
   };
 
   return (
-    <header className="sticky top-0 left-0 w-full z-50 bg-app-header border-b border-app-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Mobile menu button */}
-          {isMobile && (
-            <button
-              className="p-2 text-app-secondary hover:text-app-primary hover:bg-app-secondary dark:hover:text-green-400 dark:hover:bg-green-900/20 rounded-lg transition-colors duration-200 mr-2"
-              onClick={() => setShowMobileMenu(!showMobileMenu)}
-              aria-label="Toggle mobile menu"
-            >
-              {showMobileMenu ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          )}
-
-          {/* Logo Section */}
-          <div
-            className="flex items-center gap-3 cursor-pointer group flex-shrink-0"
-            onClick={() => navigate('/home')}
-          >
-            <div className="relative">
-              <img
-                src="/logo.jpg"
-                alt="Logo"
-                className={`rounded-xl shadow-lg ring-2 ring-green-100 ${isMobile ? 'h-8 w-8' : 'h-12 w-12'}`}
-              />
-              <div
-                className={`absolute -top-1 -right-1 bg-green-500 rounded-full animate-pulse ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`}
-              ></div>
-            </div>
-            {!isMobile && (
-              <div className="flex items-center gap-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-8 h-8 text-green-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 2C10 7 5 9 5 13a7 7 0 1014 0c0-4-5-6-7-11z"
-                  />
-                </svg>
-                <div className="flex flex-col">
-                  <span className="text-2xl font-black text-app-primary tracking-tight">
-                    Green Mart
-                  </span>
-                  <span className="text-xs text-green-600 font-medium -mt-1">Fresh & Organic</span>
-                </div>
-              </div>
-            )}
+    <header className="sticky top-0 left-0 w-full z-50 bg-white/92 dark:bg-[#111715]/92 backdrop-blur-xl border-b border-stone-200/80 dark:border-white/10 shadow-[0_4px_24px_-12px_rgba(15,41,30,0.1)]">
+      {/* Top Retail Promise Strip */}
+      <div className="bg-[#0F3D2E] text-emerald-50/95 text-[12px] border-b border-white/10">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
+          <div className="flex items-center gap-5 overflow-hidden">
+            <span className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap">
+              <Truck size={13} className="text-emerald-400 shrink-0" />
+              <span>Freeship đơn từ 300.000₫</span>
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 font-medium whitespace-nowrap text-emerald-100/80">
+              <Clock size={13} className="text-emerald-400 shrink-0" />
+              <span>Giao siêu tốc 2H nội thành</span>
+            </span>
+            <span className="hidden md:inline-flex items-center gap-1.5 font-medium whitespace-nowrap text-emerald-100/80">
+              <ShieldCheck size={13} className="text-emerald-400 shrink-0" />
+              <span>Cam kết 100% tươi sạch chuẩn VietGAP</span>
+            </span>
           </div>
 
-          {/* Search Section - Hidden on mobile, shown in mobile menu */}
+          <div className="hidden sm:flex items-center gap-4 text-[12px] font-medium text-emerald-100/85">
+            <Link to="/flash-sale" className="hover:text-white transition-colors">
+              Săn Flash Deal
+            </Link>
+            <span className="opacity-30">•</span>
+            <Link to="/about" className="hover:text-white transition-colors">
+              Về GreenMart
+            </Link>
+            <span className="opacity-30">•</span>
+            <Link to="/policy/return" className="hover:text-white transition-colors">
+              Đổi trả 7 ngày
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Retail Navigation Bar */}
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-3 sm:gap-5 h-[68px]">
+          {/* Mobile menu toggle + Brand Logo */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            {isMobile && (
+              <button
+                className="btn-3d-white w-10 h-10 rounded-xl"
+                onClick={() => setShowMobileMenu(!showMobileMenu)}
+                aria-label="Mở menu"
+              >
+                {showMobileMenu ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            )}
+
+            {/* Sculpted 3D Single Brand Emblem */}
+            <div
+              onClick={() => navigate('/home')}
+              className="flex items-center gap-3 cursor-pointer group select-none"
+            >
+              <div className="relative w-11 h-11 rounded-2xl p-0.5 bg-gradient-to-b from-emerald-400 to-[#0F3D2E] shadow-[0_3px_0_#09261C,0_8px_16px_-4px_rgba(15,61,46,0.35)] group-hover:-translate-y-0.5 transition-transform">
+                <img
+                  src="/logo.jpg"
+                  alt="GreenMart"
+                  className="w-full h-full object-cover rounded-[14px]"
+                />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-display text-xl sm:text-[22px] font-extrabold tracking-tight text-stone-900 dark:text-white leading-none">
+                  Green<span className="text-emerald-600 dark:text-emerald-400">Mart</span>
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400 mt-1">
+                  Fresh & Organic
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Delivery Location Pill (Desktop) */}
+          <button
+            onClick={() => navigate(user ? '/myaddress' : '/mycart')}
+            className="hidden xl:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#F2F1EB] dark:bg-white/6 hover:bg-stone-200/80 dark:hover:bg-white/10 border border-stone-200/80 dark:border-white/10 transition-colors shrink-0 cursor-pointer text-left"
+          >
+            <div className="w-8 h-8 rounded-xl bg-emerald-600/12 dark:bg-emerald-400/15 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+              <MapPin size={16} />
+            </div>
+            <div className="leading-tight">
+              <div className="text-[11px] text-stone-500 dark:text-stone-400 font-medium">
+                Giao nhanh 2H đến
+              </div>
+              <div className="text-[13px] font-bold text-stone-900 dark:text-stone-100 max-w-[135px] truncate">
+                {activeAddressLabel}
+              </div>
+            </div>
+          </button>
+
+          {/* Tactile Command Search Bar (Desktop & Tablet) */}
           {!isMobile && (
-            <form onSubmit={handleSearch} className="flex-1 max-w-xl mx-8 relative">
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Search className="h-5 w-5 text-app-muted" />
-                </div>
+            <form
+              ref={searchWrapRef}
+              onSubmit={handleSearch}
+              className="flex-1 max-w-2xl relative"
+            >
+              <div
+                className={`relative flex items-center rounded-2xl bg-[#F3F2EC] dark:bg-[#1B2420] border transition-all ${
+                  searchFocused
+                    ? 'border-emerald-600 bg-white dark:bg-[#1E2824] ring-4 ring-emerald-500/12 shadow-md'
+                    : 'border-stone-200/90 dark:border-white/10 hover:border-stone-300'
+                }`}
+              >
+                <Search className="ml-4 h-4 w-4 text-stone-400 shrink-0" />
                 <input
-                  className="w-full pl-12 pr-20 py-3 bg-app-input border border-app-border rounded-2xl text-app-primary placeholder-app-muted focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent font-medium"
-                  placeholder="Tìm kiếm sản phẩm tươi ngon..."
+                  className="w-full pl-3 pr-24 py-2.5 bg-transparent text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none font-medium"
+                  placeholder="Tìm thịt sạch, rau củ Đà Lạt, trái cây nhập khẩu..."
                   value={searchTerm}
+                  onFocus={() => setSearchFocused(true)}
                   onChange={e => setSearchTerm(e.target.value)}
                 />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="p-1 text-stone-400 hover:text-stone-600 mr-1 cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
                 <button
                   type="submit"
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors duration-200"
+                  className="mr-1.5 px-4 py-1.5 rounded-xl bg-[#0F3D2E] hover:bg-[#16533F] text-white text-xs font-bold tracking-wide transition-colors cursor-pointer shrink-0"
                 >
-                  <Search size={16} />
+                  Tìm kiếm
                 </button>
               </div>
+
+              {/* Popular Search Chips Dropdown */}
+              {searchFocused && (
+                <div className="absolute left-0 right-0 top-full mt-2 card-3d p-4 z-50 bg-white dark:bg-[#18211D]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2.5">
+                    Xu hướng tìm kiếm hôm nay
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {POPULAR_SEARCHES.map(kw => (
+                      <button
+                        key={kw}
+                        type="button"
+                        onClick={() => handleQuickKeyword(kw)}
+                        className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-white/8 text-stone-700 dark:text-stone-200 hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer"
+                      >
+                        {kw}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </form>
           )}
 
-          {/* Desktop Actions Section */}
+          {/* Desktop Action Buttons */}
           {!isMobile && (
-            <div className="flex items-center gap-3 flex-shrink-0">
-              {/* Increased gap from 2 to 3 for better spacing */}
-              {/* Category Menu Button - Desktop only, hide on order success pages */}
-              {!shouldHideCategoryBar && (
-                <button
-                  className="p-3 text-app-secondary hover:text-app-primary hover:bg-app-secondary dark:hover:text-green-400 dark:hover:bg-green-900/20 rounded-xl group relative transition-colors duration-200"
-                  onClick={() => setShowCategoryBar(!showCategoryBar)}
-                  title={showCategoryBar ? 'Ẩn danh mục' : 'Hiện danh mục'}
-                >
-                  <Menu size={20} />
-                </button>
-              )}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <ThemeToggle size="sm" />
 
-              {/* Theme Toggle */}
-              <ThemeToggle size="sm" className="mr-1" />
-
-              {/* Home Button */}
+              {/* Wishlist */}
               <button
-                onClick={() => navigate('/home')}
-                className="p-3 text-app-secondary hover:text-app-primary hover:bg-app-secondary dark:hover:text-green-400 dark:hover:bg-green-900/20 rounded-xl group relative transition-colors duration-200"
-                title="Trang chủ"
+                onClick={() => navigate('/wishlist')}
+                className="relative w-10 h-10 rounded-xl bg-[#F3F2EC] dark:bg-white/8 hover:bg-stone-200/80 dark:hover:bg-white/15 flex items-center justify-center text-stone-700 dark:text-stone-200 transition-colors cursor-pointer"
+                title="Sản phẩm yêu thích"
               >
-                <Home size={20} />
+                <Heart size={18} />
+                {user && wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-extrabold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center border-2 border-white dark:border-[#111715]">
+                    {wishlistCount}
+                  </span>
+                )}
               </button>
 
               {/* Notifications */}
@@ -232,15 +314,13 @@ const Header: React.FC = memo(() => {
                 onMouseLeave={handleDropdownLeave}
               >
                 <button
-                  className="p-3 text-app-secondary hover:text-app-primary hover:bg-app-secondary dark:hover:text-green-400 dark:hover:bg-green-900/20 rounded-xl group relative transition-colors duration-200"
-                  tabIndex={0}
-                  aria-label="Xem thông báo"
                   type="button"
-                  title="Thông báo"
+                  aria-label="Thông báo"
+                  className="relative w-10 h-10 rounded-xl bg-[#F3F2EC] dark:bg-white/8 hover:bg-stone-200/80 dark:hover:bg-white/15 flex items-center justify-center text-stone-700 dark:text-stone-200 transition-colors cursor-pointer"
                 >
-                  <Bell size={20} />
+                  <Bell size={18} />
                   {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-bounce">
+                    <span className="absolute -top-1 -right-1 bg-orange-500 text-white text-[10px] font-extrabold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center border-2 border-white dark:border-[#111715]">
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                   )}
@@ -249,89 +329,84 @@ const Header: React.FC = memo(() => {
                   <div
                     onMouseEnter={handleDropdownEnter}
                     onMouseLeave={handleDropdownLeave}
-                    className="absolute top-full right-0 mt-2 z-[100] transform transition-all duration-200 ease-out opacity-100 scale-100 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 min-w-[400px]"
-                    style={{
-                      animation: showDropdown
-                        ? 'fadeInDown 0.2s ease-out'
-                        : 'fadeOutUp 0.2s ease-in',
-                    }}
+                    className="absolute top-full right-0 pt-2 z-[100] min-w-[380px]"
                   >
-                    <NotificationDropdownContent onClose={() => setShowDropdown(false)} />
+                    <div className="card-3d overflow-hidden bg-white dark:bg-[#18211D]">
+                      <NotificationDropdownContent onClose={() => setShowDropdown(false)} />
+                    </div>
                   </div>
                 )}
               </div>
 
-              {/* Cart Button - Fixed positioning */}
+              {/* 3D Tactile Raised Cart Pill */}
               <CartIconWrapper>
                 <button
                   onClick={() => navigate('/mycart')}
-                  className="p-3 text-app-secondary hover:text-app-primary hover:bg-app-secondary dark:hover:text-green-400 dark:hover:bg-green-900/20 rounded-xl group relative transition-colors duration-200"
-                  title="Giỏ hàng"
+                  className="btn-3d-green px-3.5 py-2 rounded-2xl text-sm"
+                  title="Giỏ hàng của bạn"
                 >
-                  <span id="cart-fly-icon" className="inline-block relative">
-                    <ShoppingCart size={20} />
-                    {cartCount > 0 && (
-                      <span className="absolute top-0 right-0 translate-x-[80%] -translate-y-2/3 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center shadow-lg border-2 border-white dark:border-gray-800 font-bold min-w-[20px] transition-all duration-300 ease-out transform scale-100 animate-bounce-once">
-                        <span className="transition-all duration-200">{cartCount}</span>
-                      </span>
-                    )}
+                  <span id="cart-fly-icon" className="relative inline-flex items-center">
+                    <ShoppingBag size={18} strokeWidth={2.3} />
                   </span>
+                  <div className="flex flex-col items-start leading-none text-left">
+                    <span className="text-[10px] font-semibold text-emerald-100 uppercase tracking-wider">
+                      Giỏ ({cartCount})
+                    </span>
+                    <span className="text-[13px] font-extrabold text-white mt-0.5">
+                      {cartCount > 0 ? `${cartSubtotal.toLocaleString('vi-VN')}₫` : '0₫'}
+                    </span>
+                  </div>
                 </button>
               </CartIconWrapper>
 
-              {/* Wishlist Button - Fixed positioning */}
-              <button
-                onClick={() => navigate('/wishlist')}
-                className="p-3 text-app-secondary hover:text-app-primary hover:bg-app-secondary dark:hover:text-red-400 dark:hover:bg-red-900/20 rounded-xl group relative transition-colors duration-200"
-                title="Danh sách yêu thích"
-              >
-                <span className="inline-block relative">
-                  <Heart size={20} />
-                  {user && wishlistCount > 0 && (
-                    <span className="absolute top-0 right-0 translate-x-[60%] -translate-y-2/3 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center shadow-lg border-2 border-white dark:border-gray-800 font-bold min-w-[20px]">
-                      {wishlistCount}
-                    </span>
-                  )}
-                </span>
-              </button>
-
-              {/* Account Button */}
+              {/* Account / Auth Button */}
               {user ? (
                 <div className="relative" ref={userMenuRef}>
                   <button
                     onClick={() => setShowUserMenu(!showUserMenu)}
-                    className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-6 py-3 rounded-xl flex items-center gap-2 shadow-lg font-medium transition-colors duration-200"
+                    className="btn-3d-white px-3 py-2 rounded-2xl text-sm"
                   >
-                    <User size={18} />
-                    <span className="hidden sm:inline">{user.name}</span>
+                    <div className="w-7 h-7 rounded-xl bg-[#0F3D2E] text-white flex items-center justify-center font-bold text-xs">
+                      {user.name?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                    <span className="max-w-[96px] truncate font-bold text-xs">{user.name}</span>
+                    <ChevronDown size={14} className="opacity-60" />
                   </button>
 
                   {showUserMenu && (
-                    <div className="absolute right-0 mt-3 w-56 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-50">
-                      <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white font-bold">
-                            {user.name?.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <p className="font-semibold text-app-primary">{user.name}</p>
-                            <p className="text-sm text-app-secondary">{user.email}</p>
-                          </div>
-                        </div>
+                    <div className="absolute right-0 mt-2.5 w-64 card-3d p-2 z-50 bg-white dark:bg-[#18211D]">
+                      <div className="px-3 py-3 border-b border-stone-100 dark:border-white/10">
+                        <p className="font-bold text-sm text-stone-900 dark:text-white truncate">
+                          {user.name}
+                        </p>
+                        <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
+                          {user.email}
+                        </p>
                       </div>
 
-                      <div className="py-2">
+                      <div className="py-1.5 space-y-0.5">
+                        {user.role === 'admin' && (
+                          <button
+                            onClick={() => {
+                              navigate('/admin/dashboard');
+                              setShowUserMenu(false);
+                            }}
+                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 transition-colors cursor-pointer"
+                          >
+                            <LayoutDashboard size={15} />
+                            <span>Bảng điều khiển Admin</span>
+                          </button>
+                        )}
+
                         <button
                           onClick={() => {
                             navigate('/accountdetail');
                             setShowUserMenu(false);
                           }}
-                          className="dropdown-item text-app-primary"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
                         >
-                          <div className="icon-wrapper">
-                            <User size={16} className="group-hover:text-brand-green" />
-                          </div>
-                          <span className="font-medium">Thông tin tài khoản</span>
+                          <User size={16} className="text-stone-400" />
+                          <span>Hồ sơ tài khoản</span>
                         </button>
 
                         <button
@@ -339,12 +414,32 @@ const Header: React.FC = memo(() => {
                             navigate('/myorder');
                             setShowUserMenu(false);
                           }}
-                          className="dropdown-item text-app-primary"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
                         >
-                          <div className="icon-wrapper">
-                            <ShoppingCart size={16} className="group-hover:text-brand-green" />
-                          </div>
-                          <span className="font-medium">Đơn hàng của tôi</span>
+                          <Package size={16} className="text-stone-400" />
+                          <span>Đơn hàng của tôi</span>
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            navigate('/myvoucher');
+                            setShowUserMenu(false);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
+                        >
+                          <Gift size={16} className="text-stone-400" />
+                          <span>Kho Voucher ưu đãi</span>
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            navigate('/myaddress');
+                            setShowUserMenu(false);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
+                        >
+                          <MapPin size={16} className="text-stone-400" />
+                          <span>Sổ địa chỉ nhận hàng</span>
                         </button>
 
                         <button
@@ -352,27 +447,27 @@ const Header: React.FC = memo(() => {
                             navigate('/wishlist');
                             setShowUserMenu(false);
                           }}
-                          className="dropdown-item text-app-primary"
+                          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
                         >
-                          <div className="icon-wrapper">
-                            <Heart size={16} className="group-hover:text-red-600" />
-                          </div>
-                          <span className="font-medium">Danh sách yêu thích</span>
+                          <span className="flex items-center gap-2.5">
+                            <Heart size={16} className="text-stone-400" />
+                            <span>Đã yêu thích</span>
+                          </span>
                           {wishlistCount > 0 && (
-                            <span className="bg-red-100 text-red-600 px-2 py-1 rounded-full text-xs font-medium ml-auto relative z-10">
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-600">
                               {wishlistCount}
                             </span>
                           )}
                         </button>
-
                       </div>
 
-                      <div className="border-t border-app-border pt-2">
-                        <button onClick={handleLogout} className="dropdown-item text-red-600">
-                          <div className="icon-wrapper">
-                            <LogOut size={16} className="group-hover:text-red-600" />
-                          </div>
-                          <span className="font-medium">Đăng xuất</span>
+                      <div className="border-t border-stone-100 dark:border-white/10 pt-1.5">
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        >
+                          <LogOut size={16} />
+                          <span>Đăng xuất</span>
                         </button>
                       </div>
                     </div>
@@ -381,318 +476,200 @@ const Header: React.FC = memo(() => {
               ) : (
                 <button
                   onClick={() => navigate('/login')}
-                  className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-6 py-3 rounded-xl flex items-center gap-2 shadow-lg font-medium"
+                  className="btn-3d-dark px-4 py-2.5 rounded-2xl text-xs sm:text-sm"
                 >
-                  <User size={18} />
-                  <span className="hidden sm:inline">Đăng nhập</span>
+                  <User size={16} />
+                  <span>Đăng nhập</span>
                 </button>
               )}
             </div>
           )}
 
-          {/* Mobile Actions Section */}
+          {/* Mobile Compact Actions */}
           {isMobile && (
-            <div className="flex items-center gap-2 flex-shrink-0">
-              {/* Notifications for mobile */}
-              {user && (
-                <div
-                  className="relative"
-                  onMouseEnter={handleDropdownEnter}
-                  onMouseLeave={handleDropdownLeave}
-                >
-                  <button
-                    className="p-2 text-app-secondary hover:text-app-primary hover:bg-app-secondary dark:hover:text-green-400 dark:hover:bg-green-900/20 rounded-lg transition-colors duration-200 flex items-center justify-center"
-                    tabIndex={0}
-                    aria-label="Xem thông báo"
-                    type="button"
-                    title="Thông báo"
-                  >
-                    <div className="relative">
-                      <Bell size={18} />
-                      {unreadCount > 0 && (
-                        <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center min-w-[16px] border border-white dark:border-gray-800">
-                          {unreadCount > 9 ? '9+' : unreadCount}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                  {showDropdown && (
-                    <div
-                      onMouseEnter={handleDropdownEnter}
-                      onMouseLeave={handleDropdownLeave}
-                      className="fixed top-16 right-2 z-60 transform transition-all duration-200 ease-out opacity-100 scale-100"
-                      style={{
-                        animation: showDropdown
-                          ? 'fadeInDown 0.2s ease-out'
-                          : 'fadeOutUp 0.2s ease-in',
-                      }}
-                    >
-                      <NotificationDropdownContent onClose={() => setShowDropdown(false)} />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Cart Button */}
+            <div className="flex items-center gap-2 shrink-0">
               <CartIconWrapper>
                 <button
                   onClick={() => navigate('/mycart')}
-                  className="p-2 text-app-secondary hover:text-app-primary hover:bg-app-secondary dark:hover:text-green-400 dark:hover:bg-green-900/20 rounded-lg transition-colors duration-200 flex items-center justify-center"
+                  className="btn-3d-green px-3 py-2 rounded-xl text-xs"
                   title="Giỏ hàng"
                 >
-                  <div className="relative">
-                    <ShoppingCart size={18} />
-                    {cartCount > 0 && (
-                      <span className="absolute -top-2 -right-2 bg-gradient-to-r from-red-500 to-pink-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center shadow-lg border border-white dark:border-gray-800 font-bold min-w-[16px]">
-                        {cartCount > 9 ? '9+' : cartCount}
-                      </span>
-                    )}
-                  </div>
+                  <span id="cart-fly-icon" className="relative inline-flex items-center">
+                    <ShoppingBag size={16} />
+                  </span>
+                  <span className="font-extrabold">{cartCount}</span>
                 </button>
               </CartIconWrapper>
 
-              {/* User Button */}
-              {user ? (
-                <button
-                  onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="p-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg shadow-md transition-colors duration-200"
-                  title={user.name}
-                >
-                  <User size={18} />
-                </button>
-              ) : (
-                <button
-                  onClick={() => navigate('/login')}
-                  className="p-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg shadow-md transition-colors duration-200"
-                  title="Đăng nhập"
-                >
-                  <User size={18} />
-                </button>
-              )}
+              <button
+                onClick={() => (user ? navigate('/accountdetail') : navigate('/login'))}
+                className="btn-3d-white w-9 h-9 rounded-xl"
+                title={user ? user.name : 'Đăng nhập'}
+              >
+                <User size={16} />
+              </button>
             </div>
           )}
         </div>
 
-        {/* Mobile Menu Dropdown */}
-        {isMobile && showMobileMenu && (
-          <div className="border-t border-app-border bg-app-header">
-            {/* Mobile Search */}
-            <div className="p-4">
-              <form onSubmit={handleSearch} className="relative">
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Search className="h-4 w-4 text-app-muted" />
-                  </div>
-                  <input
-                    className="w-full pl-10 pr-12 py-2.5 bg-app-input border border-app-border rounded-xl text-app-primary placeholder-app-muted focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
-                    placeholder="Tìm kiếm sản phẩm..."
-                    value={searchTerm}
-                    onChange={e => setSearchTerm(e.target.value)}
-                  />
-                  <button
-                    type="submit"
-                    className="absolute right-1.5 top-1/2 transform -translate-y-1/2 bg-green-500 hover:bg-green-600 text-white p-1.5 rounded-lg focus:outline-none transition-colors duration-200"
-                  >
-                    <Search size={14} />
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            {/* Mobile Categories */}
-            <div className="px-4 pb-2 border-b border-app-border">
+        {/* Mobile Search Bar Always Accessible */}
+        {isMobile && (
+          <div className="pb-3">
+            <form onSubmit={handleSearch} className="relative flex items-center">
+              <Search className="absolute left-3.5 h-4 w-4 text-stone-400 pointer-events-none" />
+              <input
+                className="w-full pl-10 pr-20 py-2.5 rounded-xl bg-[#F3F2EC] dark:bg-white/8 border border-stone-200 dark:border-white/10 text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-emerald-600"
+                placeholder="Tìm thực phẩm tươi ngon..."
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+              />
               <button
-                onClick={() => setShowMobileCategoryMenu(!showMobileCategoryMenu)}
-                className="w-full flex items-center justify-between p-3 text-app-secondary hover:bg-app-secondary hover:text-app-primary rounded-lg transition-colors duration-200"
+                type="submit"
+                className="absolute right-1.5 px-3 py-1.5 rounded-lg bg-[#0F3D2E] text-white text-xs font-bold"
               >
-                <div className="flex items-center gap-3">
-                  <Menu size={18} />
-                  <span className="font-medium">Danh mục sản phẩm</span>
-                </div>
-                <ChevronDown
-                  size={16}
-                  className={`transition-transform duration-200 ${showMobileCategoryMenu ? 'rotate-180' : ''}`}
-                />
+                Tìm
               </button>
+            </form>
+          </div>
+        )}
+      </div>
 
-              {showMobileCategoryMenu && (
-                <div className="mt-2 space-y-1 max-h-64 overflow-y-auto">
-                  {categories.map(category => (
-                    <div key={category._id} className="space-y-1">
+      {/* Persistent Desktop Category Shelf */}
+      <CategoryBar />
+
+      {/* Mobile Drawer Menu */}
+      {isMobile && showMobileMenu && (
+        <div className="border-t border-stone-200 dark:border-white/10 bg-white dark:bg-[#141C19] px-4 py-4 space-y-3 max-h-[80vh] overflow-y-auto">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-stone-100 dark:bg-white/6">
+            <span className="text-sm font-semibold">Giao diện Sáng / Tối</span>
+            <ThemeToggle size="sm" />
+          </div>
+
+          {/* Categories Accordion */}
+          <div className="rounded-xl border border-stone-200/80 dark:border-white/10 overflow-hidden">
+            <button
+              onClick={() => setShowMobileCategoryMenu(!showMobileCategoryMenu)}
+              className="w-full flex items-center justify-between p-3.5 text-sm font-bold bg-stone-50 dark:bg-white/5"
+            >
+              <span>Danh mục ngành hàng</span>
+              <ChevronDown
+                size={16}
+                className={`transition-transform ${showMobileCategoryMenu ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            {showMobileCategoryMenu && (
+              <div className="p-2 space-y-1 bg-white dark:bg-[#141C19]">
+                {categories
+                  .filter(c => c.status === 'active')
+                  .map(cat => (
+                    <div key={cat.id} className="space-y-1">
                       <button
                         onClick={() => {
-                          navigate(`/productlist?category=${category._id}`);
+                          navigate(`/category/${encodeURIComponent(cat.name)}`);
                           setShowMobileMenu(false);
-                          setShowMobileCategoryMenu(false);
                         }}
-                        className="w-full text-left p-2.5 text-sm text-app-secondary hover:bg-app-hover hover:text-app-primary rounded-md transition-colors duration-200 font-medium"
+                        className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-stone-800 dark:text-stone-100 hover:bg-emerald-50 dark:hover:bg-white/8"
                       >
-                        {category.name}
+                        {cat.name}
                       </button>
-
-                      {/* Subcategories */}
-                      {category.subs && category.subs.length > 0 && (
-                        <div className="ml-4 space-y-1">
-                          {category.subs.map((subcategory, index) => (
+                      {cat.subs && cat.subs.length > 0 && (
+                        <div className="pl-4 flex flex-wrap gap-1.5 pb-1.5">
+                          {cat.subs.map((sub, i) => (
                             <button
-                              key={index}
+                              key={i}
                               onClick={() => {
-                                navigate(`/category/${encodeURIComponent(subcategory)}`);
+                                navigate(`/category/${encodeURIComponent(sub)}`);
                                 setShowMobileMenu(false);
-                                setShowMobileCategoryMenu(false);
                               }}
-                              className="w-full text-left p-2 text-xs text-app-muted hover:bg-app-hover hover:text-app-secondary rounded-md transition-colors duration-200"
+                              className="px-2.5 py-1 rounded-lg text-xs bg-stone-100 dark:bg-white/8 text-stone-600 dark:text-stone-300"
                             >
-                              • {subcategory}
+                              {sub}
                             </button>
                           ))}
                         </div>
                       )}
                     </div>
                   ))}
-                </div>
-              )}
-            </div>
-
-            {/* Mobile Navigation */}
-            <div className="px-4 pb-4 space-y-2">
-              {/* Theme Toggle for mobile - moved to top */}
-              <div className="flex items-center justify-between p-3 bg-app-secondary rounded-lg">
-                <span className="font-medium text-app-primary">Chế độ giao diện</span>
-                <ThemeToggle size="sm" />
               </div>
-
-              <button
-                onClick={() => {
-                  navigate('/home');
-                  setShowMobileMenu(false);
-                }}
-                className="w-full flex items-center gap-3 p-3 text-app-secondary hover:bg-app-secondary hover:text-app-primary rounded-lg transition-colors duration-200"
-              >
-                <Home size={18} />
-                <span className="font-medium">Trang chủ</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  navigate('/wishlist');
-                  setShowMobileMenu(false);
-                }}
-                className="w-full flex items-center justify-between p-3 text-app-secondary hover:bg-app-secondary hover:text-app-primary rounded-lg transition-colors duration-200"
-              >
-                <div className="flex items-center gap-3">
-                  <Heart size={18} />
-                  <span className="font-medium">Yêu thích</span>
-                </div>
-                {user && wishlistCount > 0 && (
-                  <span className="bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold text-[10px]">
-                    {wishlistCount > 9 ? '9+' : wishlistCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                onClick={() => {
-                  if (user) {
-                    setShowLuckyWheel(true);
-                    setShowMobileMenu(false);
-                  } else {
-                    navigate('/login');
-                    setShowMobileMenu(false);
-                  }
-                }}
-                className="w-full flex items-center gap-3 p-3 text-app-secondary hover:bg-app-secondary hover:text-app-primary rounded-lg transition-colors duration-200"
-              >
-                <Zap size={18} />
-                <span className="font-medium">Vòng xoay may mắn</span>
-                {!user && <span className="text-xs text-app-muted">(Cần đăng nhập)</span>}
-              </button>
-
-              {user && (
-                <>
-                  <button
-                    onClick={() => {
-                      navigate('/accountdetail');
-                      setShowMobileMenu(false);
-                    }}
-                    className="w-full flex items-center gap-3 p-3 text-app-secondary hover:bg-app-secondary hover:text-app-primary rounded-lg transition-colors duration-200"
-                  >
-                    <User size={18} />
-                    <span className="font-medium">Tài khoản</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      navigate('/myvoucher');
-                      setShowMobileMenu(false);
-                    }}
-                    className="w-full flex items-center gap-3 p-3 text-app-secondary hover:bg-app-secondary hover:text-app-primary rounded-lg transition-colors duration-200"
-                  >
-                    <Gift size={18} />
-                    <span className="font-medium">Voucher</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      navigate('/myaddress');
-                      setShowMobileMenu(false);
-                    }}
-                    className="w-full flex items-center gap-3 p-3 text-app-secondary hover:bg-app-secondary hover:text-app-primary rounded-lg transition-colors duration-200"
-                  >
-                    <MapPin size={18} />
-                    <span className="font-medium">Địa chỉ</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      navigate('/notification-settings');
-                      setShowMobileMenu(false);
-                    }}
-                    className="w-full flex items-center gap-3 p-3 text-app-secondary hover:bg-app-secondary hover:text-app-primary rounded-lg transition-colors duration-200"
-                  >
-                    <Settings size={18} />
-                    <span className="font-medium">Cài đặt</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      navigate('/myorder');
-                      setShowMobileMenu(false);
-                    }}
-                    className="w-full flex items-center gap-3 p-3 text-app-secondary hover:bg-app-secondary hover:text-app-primary rounded-lg transition-colors duration-200"
-                  >
-                    <ShoppingCart size={18} />
-                    <span className="font-medium">Đơn hàng</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      logout();
-                      setShowMobileMenu(false);
-                    }}
-                    className="w-full flex items-center gap-3 p-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors duration-200"
-                  >
-                    <LogOut size={18} />
-                    <span className="font-medium">Đăng xuất</span>
-                  </button>
-                </>
-              )}
-            </div>
+            )}
           </div>
-        )}
 
-        {/* CategoryBar: Only show on desktop when toggled and not on order success pages */}
-        {!isMobile && showCategoryBar && !shouldHideCategoryBar && <CategoryBar />}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => navigate('/flash-sale')}
+              className="flex items-center gap-2 p-3 rounded-xl bg-orange-500/10 text-orange-700 dark:text-orange-400 font-bold text-xs"
+            >
+              <Zap size={16} />
+              <span>Flash Deal</span>
+            </button>
+            <button
+              onClick={() => navigate('/wishlist')}
+              className="flex items-center gap-2 p-3 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold text-xs"
+            >
+              <Heart size={16} />
+              <span>Yêu thích ({wishlistCount})</span>
+            </button>
+            <button
+              onClick={() => {
+                if (user) {
+                  setShowLuckyWheel(true);
+                  setShowMobileMenu(false);
+                } else {
+                  navigate('/login');
+                }
+              }}
+              className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-xs"
+            >
+              <Gift size={16} />
+              <span>Vòng quay voucher</span>
+            </button>
+            {user && (
+              <button
+                onClick={() => navigate('/myorder')}
+                className="flex items-center gap-2 p-3 rounded-xl bg-stone-100 dark:bg-white/8 text-stone-800 dark:text-stone-200 font-bold text-xs"
+              >
+                <Package size={16} />
+                <span>Đơn hàng</span>
+              </button>
+            )}
+          </div>
 
-        {/* Lucky Wheel Modal - Mobile Only */}
-        {isMobile && (
-          <LuckyWheelMobile
-            userId={user?.id || ''}
-            isOpen={showLuckyWheel}
-            onClose={() => setShowLuckyWheel(false)}
-          />
-        )}
-      </div>
+          {user ? (
+            <div className="pt-2 border-t border-stone-200 dark:border-white/10 flex items-center justify-between">
+              <button
+                onClick={() => navigate('/notification-settings')}
+                className="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 dark:text-stone-300"
+              >
+                <Settings size={15} />
+                <span>Cài đặt tài khoản</span>
+              </button>
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600"
+              >
+                <LogOut size={15} />
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => navigate('/login')}
+              className="btn-3d-green w-full py-3 rounded-xl text-sm"
+            >
+              Đăng nhập / Đăng ký
+            </button>
+          )}
+        </div>
+      )}
+
+      {isMobile && (
+        <LuckyWheelMobile
+          userId={user?.id || ''}
+          isOpen={showLuckyWheel}
+          onClose={() => setShowLuckyWheel(false)}
+        />
+      )}
     </header>
   );
 });
