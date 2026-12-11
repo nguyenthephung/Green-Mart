@@ -55,10 +55,10 @@ const SearchPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#0E1311]">
+    <div className="min-h-screen bg-[#FDF9EE] dark:bg-[#171913]">
       <BannerManager page="search" />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header Card */}
         <div className="card-3d p-6 sm:p-8 mb-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>

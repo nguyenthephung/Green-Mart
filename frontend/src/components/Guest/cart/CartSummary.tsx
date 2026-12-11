@@ -133,8 +133,8 @@ export default function CartSummary({
 
       {/* Total */}
       <div className="pt-4 border-t border-stone-200/80 dark:border-white/10 flex items-baseline justify-between">
-        <span className="text-sm font-bold text-stone-700 dark:text-stone-200">Tổng thanh toán</span>
-        <span className="font-display text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
+        <span className="text-sm font-bold text-[#252721] dark:text-stone-200">Tổng thanh toán</span>
+        <span className="font-display text-2xl font-black text-[#1F5C3A] dark:text-[#A7BF5E]">
           {finalTotal.toLocaleString('vi-VN')}₫
         </span>
       </div>

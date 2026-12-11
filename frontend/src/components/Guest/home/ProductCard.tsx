@@ -152,42 +152,39 @@ const ProductCard: React.FC<ProductCardProps> = memo(
     const ratingVal = Number(product.averageRating || 0);
 
     return (
-      <div className="group card-3d card-3d-hover p-3 sm:p-3.5 flex flex-col h-full relative select-none">
-        {/* Top 3D Recessed Studio Pedestal */}
+      <div className="group card-3d card-3d-hover p-3 sm:p-3.5 flex flex-col h-full relative select-none bg-white dark:bg-[#22251C]">
+        {/* Warm Sand Studio Pedestal */}
         <div className="pedestal-3d pedestal-shadow relative aspect-square w-full overflow-hidden p-2.5 flex items-center justify-center">
-          {/* Discount / Status Badges */}
           <div className="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1.5">
             {priceInfo.isFlashSale && priceInfo.discountPercentage > 0 ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-600 text-white text-[11px] font-extrabold shadow-[0_2px_0_#9a3412]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#DC8458] border border-[#252721] text-white text-[11px] font-extrabold shadow-[0_2px_0_#252721]">
                 <Zap size={11} className="fill-current" />
                 <span>-{priceInfo.discountPercentage}%</span>
               </span>
             ) : showSaleBadge && priceInfo.discountPercentage > 0 ? (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold shadow-[0_2px_0_#9f1239]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#DC6035] border border-[#252721] text-white text-[11px] font-extrabold shadow-[0_2px_0_#252721]">
                 -{priceInfo.discountPercentage}%
               </span>
             ) : showHotBadge || (product as any).isFeatured ? (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0F3D2E] text-emerald-200 text-[10px] font-extrabold uppercase tracking-wider shadow-[0_2px_0_#071f17]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#A7BF5E] border border-[#252721] text-[#252721] text-[10px] font-extrabold uppercase tracking-wider shadow-[0_2px_0_#252721]">
                 Tuyển chọn
               </span>
             ) : null}
           </div>
 
-          {/* Tactile Wishlist Button */}
           <button
             type="button"
             onClick={handleWishlistToggle}
             aria-label={wished ? 'Bỏ yêu thích' : 'Yêu thích'}
-            className={`absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+            className={`absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer border ${
               wished
-                ? 'bg-rose-500 text-white shadow-[0_2px_0_#be123c]'
-                : 'bg-white/90 dark:bg-stone-900/80 text-stone-400 hover:text-rose-500 border border-stone-200/70 dark:border-white/10 shadow-xs'
+                ? 'bg-[#DC6035] border-[#252721] text-white'
+                : 'bg-white/90 dark:bg-[#22251C]/90 border-[#252721]/15 text-[#6D6E62] hover:text-[#DC6035]'
             }`}
           >
             <Heart size={15} className={wished ? 'fill-current' : ''} />
           </button>
 
-          {/* Product Studio Photo */}
           <Link
             to={`/productdetail/${productIdStr}`}
             className="w-full h-full flex items-center justify-center overflow-hidden rounded-xl"
@@ -199,112 +196,107 @@ const ProductCard: React.FC<ProductCardProps> = memo(
                 alt={product.name}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover rounded-xl transition-transform duration-300 ease-out group-hover:scale-[1.06] group-hover:-translate-y-0.5"
+                className="w-full h-full object-cover rounded-xl transition-transform duration-300 ease-out group-hover:scale-[1.06]"
               />
             ) : (
-              <div className="w-full h-full rounded-xl bg-stone-200/60 dark:bg-white/5" />
+              <div className="w-full h-full rounded-xl bg-[#EFE5C8]" />
             )}
           </Link>
         </div>
 
-        {/* Product Info */}
+        {/* Info Body */}
         <div className="pt-3 flex-1 flex flex-col">
-          {/* Micro Metadata Row */}
-          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#6D6E62] dark:text-stone-400">
             <span className="truncate">{product.category || 'Thực phẩm tươi'}</span>
             {ratingVal > 0 ? (
-              <span className="inline-flex items-center gap-1 text-stone-700 dark:text-stone-200 shrink-0">
-                <Star size={11} className="text-amber-400 fill-amber-400" />
+              <span className="inline-flex items-center gap-1 text-[#252721] dark:text-stone-200 shrink-0">
+                <Star size={11} className="text-[#E6A823] fill-[#E6A823]" />
                 <span>{ratingVal.toFixed(1)}</span>
               </span>
             ) : (
-              <span className="text-emerald-700 dark:text-emerald-400 shrink-0">Tươi mới</span>
+              <span className="text-[#1F5C3A] dark:text-[#A7BF5E] shrink-0">Tươi mới</span>
             )}
           </div>
 
-          {/* Product Name */}
           <Link to={`/productdetail/${productIdStr}`} className="mt-1 block">
-            <h3 className="text-[14px] sm:text-[15px] font-bold text-stone-900 dark:text-stone-100 leading-snug line-clamp-2 min-h-[40px] group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+            <h3 className="text-[14px] sm:text-[15px] font-extrabold text-[#252721] dark:text-[#F7F4E8] leading-snug line-clamp-2 min-h-[40px] group-hover:text-[#1F5C3A] dark:group-hover:text-[#F4C44E] transition-colors">
               {product.name}
             </h3>
           </Link>
 
-          {/* Flash Sale Remaining Stock Pill */}
           {priceInfo.isFlashSale &&
             priceInfo.remainingStock !== null &&
             priceInfo.remainingStock > 0 && (
               <div className="mt-1.5">
-                <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-500/12 text-orange-700 dark:text-orange-300">
-                  Chỉ còn {priceInfo.remainingStock} suất giá sốc
+                <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#FCE8DF] text-[#B55428]">
+                  Còn {priceInfo.remainingStock} suất giá sốc
                 </span>
               </div>
             )}
 
-          {/* Optional Weight Input */}
           {onQuantityChange && (
             <div className="flex items-center gap-2 mt-2 text-xs">
-              <span className="font-semibold text-stone-600 dark:text-stone-300">Khối lượng:</span>
+              <span className="font-bold text-[#5A5B50]">Khối lượng:</span>
               <input
                 type="number"
                 min={0.1}
                 step={0.1}
                 value={quantity}
                 onChange={e => onQuantityChange(Math.max(0.1, Number(e.target.value)))}
-                className="w-16 px-2 py-1 rounded-lg border border-stone-300 dark:border-white/15 bg-white dark:bg-white/5 text-right font-bold"
+                className="w-16 px-2 py-1 rounded-lg border border-[#D9D0B4] bg-white text-right font-bold"
               />
-              <span className="text-stone-500">kg</span>
+              <span className="text-[#6D6E62]">kg</span>
             </div>
           )}
 
-          {/* Bottom Price & Tactile 3D Action Row */}
+          {/* Price & Mustard Add Button */}
           <div className="mt-auto pt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
               {priceInfo.originalPrice && (
-                <div className="text-[11px] text-stone-400 line-through font-medium leading-none mb-1">
+                <div className="text-[11px] text-[#8E8F80] line-through font-medium leading-none mb-1">
                   {priceInfo.originalPrice.toLocaleString('vi-VN')}₫
                 </div>
               )}
               <div className="flex items-baseline gap-1 flex-wrap">
                 <span
-                  className={`text-base sm:text-[17px] font-extrabold tracking-tight leading-none ${
+                  className={`text-base sm:text-[17px] font-black tracking-tight leading-none ${
                     priceInfo.originalPrice
-                      ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-stone-900 dark:text-white'
+                      ? 'text-[#C85028] dark:text-[#F4A67E]'
+                      : 'text-[#252721] dark:text-white'
                   }`}
                 >
                   {priceInfo.currentPrice.toLocaleString('vi-VN')}₫
                 </span>
                 {product.unit && (
-                  <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                  <span className="text-[11px] font-semibold text-[#6D6E62] dark:text-stone-400">
                     /{product.unit}
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Inline 3D Quantity Stepper if already in cart, else 3D + Thêm button */}
             {inCartItem ? (
               <div
                 onClick={e => e.stopPropagation()}
-                className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0F3D2E] text-white shadow-[0_3px_0_#071f17] shrink-0"
+                className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#252721] text-[#FDF9EE] border border-[#252721] shadow-[0_2px_0_#0d0e0b] shrink-0"
               >
                 <button
                   type="button"
                   onClick={() =>
                     updateQuantity(productIdStr, Math.max(0, (inCartItem.quantity || 1) - 1), inCartItem.unit)
                   }
-                  className="w-6 h-6 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-6 h-6 rounded-md hover:bg-white/15 flex items-center justify-center cursor-pointer"
                   aria-label="Giảm số lượng"
                 >
                   <Minus size={13} strokeWidth={2.5} />
                 </button>
-                <span className="min-w-[20px] text-center text-xs font-extrabold">
+                <span className="min-w-[18px] text-center text-xs font-extrabold">
                   {inCartItem.quantity}
                 </span>
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="w-6 h-6 rounded-lg bg-emerald-500 hover:bg-emerald-400 flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-6 h-6 rounded-md bg-[#F4C44E] text-[#252721] hover:bg-[#ebb635] flex items-center justify-center cursor-pointer"
                   aria-label="Tăng số lượng"
                 >
                   <Plus size={13} strokeWidth={2.5} />
@@ -314,10 +306,10 @@ const ProductCard: React.FC<ProductCardProps> = memo(
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="btn-3d-green px-3 py-2 rounded-xl text-xs shrink-0"
+                className="btn-mustard px-3 py-1.5 rounded-lg text-xs shrink-0"
                 aria-label={`Thêm ${product.name} vào giỏ`}
               >
-                <Plus size={15} strokeWidth={2.6} />
+                <Plus size={14} strokeWidth={2.6} />
                 <span>Thêm</span>
               </button>
             )}

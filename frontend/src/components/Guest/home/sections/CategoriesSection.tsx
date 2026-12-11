@@ -41,6 +41,15 @@ function getCategoryPhoto(name: string): string {
   return dryImg;
 }
 
+const TILE_PALETTE = [
+  'bg-[#F7E3AC]',
+  'bg-[#E4B65E]',
+  'bg-[#A7BF5E]',
+  'bg-[#DC8458]',
+  'bg-[#F4C44E]',
+  'bg-[#EFE5C8]',
+];
+
 const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   getProductsByCategory,
   handleAddToCart,
@@ -49,49 +58,49 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   const navigate = useNavigate();
 
   return (
-    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-14 mb-16">
-      {/* 3D Tactile Department Tiles Shelf (Like Instacart / Blinkit) */}
+    <div id="store-shelves" className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-14 mb-12">
+      {/* Warm Pastel Department Tiles */}
       {sections.length > 0 && (
         <div>
           <div className="flex items-end justify-between gap-4 mb-5">
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
-                Quầy hàng chuyên biệt
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#1F5C3A] dark:text-[#A7BF5E]">
+                Quầy hàng tươi mỗi ngày
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white mt-1">
+              <h2 className="font-display text-2xl sm:text-3xl font-black text-[#252721] dark:text-white mt-0.5">
                 Đi chợ theo ngành hàng
               </h2>
             </div>
             <button
               onClick={() => navigate('/category')}
-              className="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs sm:text-sm font-extrabold text-[#1F5C3A] dark:text-[#F4C44E] underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer"
             >
-              <span>Tất cả ngành hàng</span>
+              <span>Xem tất cả</span>
               <ArrowUpRight size={15} />
             </button>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
-            {sections.map(cfg => (
+            {sections.map((cfg, idx) => (
               <Tilt3DCard
                 key={`tile-${cfg.id}`}
-                maxTilt={7}
+                maxTilt={6}
                 onClick={() => navigate(cfg.viewMoreLink)}
-                className="card-3d card-3d-hover p-3 cursor-pointer flex flex-col justify-between group"
+                className={`${TILE_PALETTE[idx % TILE_PALETTE.length]} rounded-2xl p-3 cursor-pointer flex flex-col justify-between border border-[#252721]/15 shadow-sm hover:shadow-md transition-shadow group text-[#252721]`}
               >
-                <div className="pedestal-3d h-24 w-full overflow-hidden rounded-xl">
+                <div className="h-24 w-full overflow-hidden rounded-xl bg-white/40">
                   <img
                     src={getCategoryPhoto(cfg.title)}
                     alt={cfg.title}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
                 <div className="pt-2.5">
-                  <h3 className="text-[13px] font-extrabold text-stone-900 dark:text-white line-clamp-2 leading-snug group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                  <h3 className="text-[13px] font-extrabold line-clamp-2 leading-snug">
                     {cfg.title}
                   </h3>
-                  <p className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 mt-0.5">
+                  <p className="text-[11px] font-bold opacity-75 mt-0.5">
                     {cfg.productCount} mặt hàng
                   </p>
                 </div>

@@ -123,72 +123,52 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#0E1311] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[28px] overflow-hidden card-3d p-0">
-        {/* Left 3D Brand Showcase Panel */}
-        <div className="hidden lg:flex lg:col-span-5 bg-[#0F3D2E] text-white p-9 flex-col justify-between relative overflow-hidden">
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(circle at 80% 20%, rgba(52, 211, 153, 0.25) 0%, transparent 55%)',
-            }}
-          />
-
+    <div className="min-h-screen bg-[#FDF9EE] dark:bg-[#171913] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[28px] overflow-hidden card-3d p-0 border-2 border-[#252721]">
+        {/* Left Warm Olive-Green Showcase Panel */}
+        <div className="hidden lg:flex lg:col-span-5 bg-[#A7BF5E] text-[#252721] p-9 flex-col justify-between relative overflow-hidden border-r-2 border-[#252721]">
           <div className="relative z-10 space-y-6">
             <button
               onClick={() => navigate('/home')}
-              className="inline-flex items-center gap-2 text-xs font-bold text-emerald-200 hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-2 text-xs font-extrabold text-[#252721] hover:underline cursor-pointer"
             >
               <ArrowLeft size={15} />
               <span>Quay lại cửa hàng</span>
             </button>
 
-            <div className="flex items-center gap-3 pt-2">
-              <div className="w-11 h-11 rounded-2xl p-0.5 bg-gradient-to-b from-emerald-400 to-emerald-800 shadow-[0_3px_0_#061811]">
-                <img
-                  src="/logo.jpg"
-                  alt="GreenMart"
-                  className="w-full h-full object-cover rounded-[14px]"
-                />
-              </div>
-              <span className="font-display text-2xl font-extrabold">
-                Green<span className="text-emerald-300">Mart</span>
-              </span>
-            </div>
+            <div className="font-brand font-black text-3xl tracking-tight pt-1">GreenMart</div>
 
-            <h1 className="font-display text-3xl font-extrabold leading-tight">
+            <h1 className="font-display text-3xl font-black leading-tight">
               Thực phẩm tươi chuẩn sạch cho căn bếp hiện đại
             </h1>
 
-            <div className="space-y-3 text-xs text-emerald-100/85">
+            <div className="space-y-3 text-xs font-bold text-[#252721]/90">
               <div className="flex items-center gap-2.5">
-                <Clock size={15} className="text-emerald-300 shrink-0" />
+                <Clock size={15} className="shrink-0" />
                 <span>Giao tận cửa trong 2 giờ nội thành</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Leaf size={15} className="text-emerald-300 shrink-0" />
+                <Leaf size={15} className="shrink-0" />
                 <span>Tích điểm & nhận Voucher nông sản mỗi tuần</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <ShieldCheck size={15} className="text-emerald-300 shrink-0" />
+                <ShieldCheck size={15} className="shrink-0" />
                 <span>Đổi trả miễn phí 100% trong 7 ngày</span>
               </div>
             </div>
           </div>
 
-          {/* 3D Floating Produce Card */}
-          <div className="relative z-10 mt-8 p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-3">
+          <div className="relative z-10 mt-8 p-3 rounded-2xl bg-[#FDF9EE] border border-[#252721] flex items-center gap-3">
             <img
               src={vegHero}
               alt="Rau củ hữu cơ"
               className="w-16 h-16 rounded-xl object-cover shrink-0"
             />
             <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1F5C3A]">
                 Chuẩn VietGAP
               </span>
-              <p className="text-xs font-bold text-white mt-0.5">
+              <p className="text-xs font-extrabold text-[#252721] mt-0.5">
                 Thu hoạch sáng sớm từ nông trại Đà Lạt
               </p>
             </div>

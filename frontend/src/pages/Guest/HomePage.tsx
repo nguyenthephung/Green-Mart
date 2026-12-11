@@ -9,14 +9,12 @@ import { useCartStore } from '../../stores/useCartStore';
 import { useSEO } from '../../hooks/useSEO';
 
 import HeroSection from '../../components/Guest/home/sections/HeroSection';
-import SaleBanner from '../../components/Guest/home/sections/SaleBanner';
+import EditorialLandingSections from '../../components/Guest/home/sections/EditorialLandingSections';
+import FreshnessAndFaqSections from '../../components/Guest/home/sections/FreshnessAndFaqSections';
 import SaleSection from '../../components/Guest/home/sections/SaleSection';
 import FeaturedProductsSection from '../../components/Guest/home/sections/FeaturedProductsSection';
-import CategoryBanner from '../../components/Guest/home/sections/CategoryBanner';
 import CategoriesSection from '../../components/Guest/home/sections/CategoriesSection';
-import TestimonialsSection from '../../components/Guest/home/sections/TestimonialsSection';
 import FlashSaleSection from '../../components/Guest/FlashSale/FlashSaleSection';
-import { testimonials } from '../../data/Guest/Home';
 
 const Home: React.FC = memo(() => {
   useSEO({ page: 'home' });
@@ -183,48 +181,42 @@ const Home: React.FC = memo(() => {
   }, [products, categories, normalizeProduct]);
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#0E1311]">
-      {/* 3D Interactive Bento Hero & Value Pillars */}
+    <div className="min-h-screen bg-[#FDF9EE] dark:bg-[#171913]">
+      {/* Band 1 & 2: Full-bleed Hero + Golden Mustard Marquee Ticker */}
       <HeroSection />
 
-      {/* Flash Sale Module (Renders when active flash sale exists) */}
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Band 3, 4, 5, 6: Value Grid + Pastel Mosaic + Olive Wave + Sticker Shelf */}
+      <EditorialLandingSections />
+
+      {/* Live Storefront Shelves (Flash Deal, Sale, Featured, Category Shelves) */}
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
         <FlashSaleSection />
       </div>
 
-      {/* Loading Skeleton Grid while fetching initial catalog */}
       {loading && (!products || products.length === 0) && !hasTimedOut && (
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-6">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="card-3d p-3.5 space-y-3 animate-pulse">
-                <div className="aspect-square rounded-2xl bg-stone-200/70 dark:bg-white/8" />
-                <div className="h-4 bg-stone-200/70 dark:bg-white/8 rounded w-3/4" />
-                <div className="h-4 bg-stone-200/70 dark:bg-white/8 rounded w-1/2" />
-                <div className="flex justify-between items-center pt-2">
-                  <div className="h-5 bg-stone-200/70 dark:bg-white/8 rounded w-20" />
-                  <div className="h-9 bg-stone-200/70 dark:bg-white/8 rounded-xl w-20" />
-                </div>
+                <div className="aspect-square rounded-2xl bg-[#EFE5C8]/60 dark:bg-white/8" />
+                <div className="h-4 bg-[#EFE5C8]/60 dark:bg-white/8 rounded w-3/4" />
+                <div className="h-4 bg-[#EFE5C8]/60 dark:bg-white/8 rounded w-1/2" />
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Offline / Timeout Retry State */}
       {hasTimedOut && (!products || products.length === 0) && (
-        <div className="max-w-xl mx-auto px-4 py-10">
+        <div className="max-w-xl mx-auto px-4 py-8">
           <div className="card-3d p-7 text-center space-y-3">
-            <h2 className="font-display text-xl font-extrabold text-stone-900 dark:text-white">
-              Đang đánh thức máy chủ dữ liệu...
-            </h2>
-            <p className="text-sm text-stone-500 dark:text-stone-400">
-              Máy chủ API có thể mất vài giây khởi động sau thời gian nghỉ. Hãy bấm tải lại để cập
-              nhật kệ hàng mới nhất.
+            <h2 className="font-display text-xl font-extrabold">Đang kết nối dữ liệu kệ hàng...</h2>
+            <p className="text-sm text-[#5A5B50] dark:text-stone-400">
+              Máy chủ API đang khởi động lại sau thời gian nghỉ. Bạn vui lòng bấm tải lại nhé.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="btn-3d-green px-5 py-2.5 rounded-xl text-sm mx-auto"
+              className="btn-mustard px-5 py-2.5 rounded-xl text-sm mx-auto"
             >
               <RefreshCw size={15} />
               <span>Tải lại kệ hàng</span>
@@ -233,22 +225,13 @@ const Home: React.FC = memo(() => {
         </div>
       )}
 
-      {/* Dynamic Sale Banner (if active in DB) + Sale Section */}
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        <SaleBanner />
-      </div>
       <SaleSection saleProducts={saleProducts} handleAddToCart={handleAddToCart} />
 
-      {/* Featured Products */}
       <FeaturedProductsSection
         featuredProducts={featuredProducts}
         handleAddToCart={handleAddToCart}
       />
 
-      {/* Dynamic Category Banners (if active in DB) + 3D Category Shelves */}
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mb-10">
-        <CategoryBanner />
-      </div>
       <CategoriesSection
         getProductsByCategory={getProductsByCategory}
         handleAddToCart={handleAddToCart}
@@ -256,8 +239,8 @@ const Home: React.FC = memo(() => {
         sections={categorySections}
       />
 
-      {/* Verified Customer Reviews */}
-      <TestimonialsSection testimonials={testimonials} />
+      {/* Band 7 & 8: Freshness Spotlight 3-Card Grid + Clean Editorial FAQ */}
+      <FreshnessAndFaqSections />
     </div>
   );
 });

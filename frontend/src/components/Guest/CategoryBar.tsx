@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useCategoryStore } from '../../stores/useCategoryStore';
 import { useState, useEffect, useRef } from 'react';
-import { ChevronDown, Flame, LayoutGrid, Sparkles, Tag } from 'lucide-react';
+import { ChevronDown, Flame, Tag } from 'lucide-react';
 
 const hiddenOnRoutes = [
   '/login',
@@ -43,53 +43,49 @@ const CategoryBar: React.FC = () => {
   if (hiddenOnRoutes.some(route => location.pathname.startsWith(route))) return null;
 
   const activeCategories = categories.filter(c => c.status === 'active');
+  if (activeCategories.length === 0) return null;
 
   return (
     <div
       ref={navRef}
-      className="hidden lg:block border-t border-stone-200/80 dark:border-white/10 bg-[#FAF9F5]/95 dark:bg-[#121916]/95"
+      className="hidden lg:block border-t border-[#E6DEC5] dark:border-white/10 bg-[#FDF9EE] dark:bg-[#1B1E16]"
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        <nav className="flex items-center gap-1.5 py-2 overflow-visible flex-wrap">
-          {/* All Products Pill */}
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+        <nav className="flex items-center gap-1.5 py-2 flex-wrap">
           <button
             onClick={() => navigate('/category')}
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
+            className={`px-3 py-1 rounded-lg text-[13px] font-bold transition-colors cursor-pointer ${
               location.pathname === '/category'
-                ? 'bg-[#0F3D2E] text-white shadow-sm'
-                : 'bg-stone-200/60 dark:bg-white/8 text-stone-800 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-white/15'
+                ? 'bg-[#252721] text-[#FDF9EE] dark:bg-[#F4C44E] dark:text-[#252721]'
+                : 'text-[#252721] dark:text-stone-200 hover:bg-[#F2E9CF] dark:hover:bg-white/10'
             }`}
           >
-            <LayoutGrid size={14} className="text-emerald-600 dark:text-emerald-400" />
-            <span>Tất cả ngành hàng</span>
+            Tất cả quầy hàng
           </button>
 
-          {/* Flash Sale Pill */}
           <button
             onClick={() => navigate('/flash-sale')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[13px] font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[13px] font-bold transition-colors cursor-pointer ${
               location.pathname.startsWith('/flash-sale')
-                ? 'bg-orange-600 text-white shadow-sm'
-                : 'bg-orange-500/10 text-orange-700 dark:text-orange-400 hover:bg-orange-500/20'
+                ? 'bg-[#DC8458] text-white'
+                : 'text-[#B55428] dark:text-[#F4A67E] hover:bg-[#F7E3D4] dark:hover:bg-white/10'
             }`}
           >
-            <Flame size={14} className="fill-current" />
+            <Flame size={13} className="fill-current" />
             <span>Flash Deal</span>
           </button>
 
-          {/* Sale Filter Pill */}
           <button
             onClick={() => navigate('/category?sale=true')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[13px] font-bold text-[#1F5C3A] dark:text-[#A7BF5E] hover:bg-[#EAF1D8] dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             <Tag size={13} />
-            <span>Khuyến mãi hôm nay</span>
+            <span>Ưu đãi</span>
           </button>
 
-          <div className="h-4 w-px bg-stone-300/80 dark:bg-white/10 mx-1" />
+          <div className="h-4 w-px bg-[#D9D0B4] dark:bg-white/15 mx-1" />
 
-          {/* Dynamic Parent Categories with 3D Dropdown */}
-          {activeCategories.slice(0, 7).map(category => {
+          {activeCategories.slice(0, 6).map(category => {
             const hasSubs = Array.isArray(category.subs) && category.subs.length > 0;
             const isOpen = activeParent === category.id;
             const isActiveRoute = decodeURIComponent(location.pathname).includes(category.name);
@@ -106,32 +102,26 @@ const CategoryBar: React.FC = () => {
                     navigate(`/category/${encodeURIComponent(category.name)}`);
                     setActiveParent(null);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-medium transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${
                     isOpen || isActiveRoute
-                      ? 'bg-white dark:bg-white/10 text-emerald-700 dark:text-emerald-300 shadow-xs ring-1 ring-stone-200/80 dark:ring-white/10 font-semibold'
-                      : 'text-stone-700 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-white/80 dark:hover:bg-white/5'
+                      ? 'bg-[#F4C44E] text-[#252721] font-bold'
+                      : 'text-[#4A4B42] dark:text-stone-300 hover:bg-[#F2E9CF] dark:hover:bg-white/10 hover:text-[#252721]'
                   }`}
                 >
                   <span>{category.name}</span>
                   {hasSubs && (
                     <ChevronDown
                       size={13}
-                      className={`opacity-70 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-emerald-600' : ''
-                      }`}
+                      className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                     />
                   )}
                 </button>
 
-                {/* Clean 3D Elevated Subcategory Panel */}
                 {isOpen && hasSubs && (
-                  <div className="absolute top-full left-0 pt-2 z-50 w-64">
-                    <div className="card-3d p-2 bg-white dark:bg-[#18211D]">
-                      <div className="px-3 py-2 border-b border-stone-100 dark:border-white/10 flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-400">
-                          {category.name}
-                        </span>
-                        <Sparkles size={12} className="text-emerald-500" />
+                  <div className="absolute top-full left-0 pt-2 z-50 w-60">
+                    <div className="card-3d p-2 bg-white dark:bg-[#22251C] border border-[#252721]/15">
+                      <div className="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#6D6E62] border-b border-[#EAE3CE] dark:border-white/10">
+                        {category.name}
                       </div>
                       <div className="py-1 max-h-72 overflow-y-auto">
                         {category.subs.map((sub, idx) => (
@@ -142,12 +132,10 @@ const CategoryBar: React.FC = () => {
                               navigate(`/category/${encodeURIComponent(sub)}`);
                               setActiveParent(null);
                             }}
-                            className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium text-stone-700 dark:text-stone-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-center justify-between group cursor-pointer"
+                            className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-[#252721] dark:text-stone-200 hover:bg-[#FAF3DF] dark:hover:bg-white/10 flex items-center justify-between cursor-pointer"
                           >
                             <span>{sub}</span>
-                            <span className="text-xs opacity-0 group-hover:opacity-100 text-emerald-600 transition-opacity">
-                              →
-                            </span>
+                            <span className="text-xs text-[#1F5C3A] dark:text-[#A7BF5E]">→</span>
                           </button>
                         ))}
                       </div>

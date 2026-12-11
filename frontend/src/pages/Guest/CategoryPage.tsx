@@ -141,16 +141,16 @@ export default function CategoryPage() {
         : 'Tất cả sản phẩm tươi ngon';
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#0E1311]">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        {/* Top Department Hero Card */}
-        <div className="rounded-3xl bg-[#0F3D2E] text-white p-6 sm:p-8 mb-6 shadow-[0_5px_0_#08241B,0_18px_36px_-12px_rgba(15,61,46,0.35)] border border-emerald-400/15">
-          <nav className="flex items-center gap-2 text-xs text-emerald-200/80 font-medium mb-2">
-            <Link to="/home" className="hover:text-white">
+    <div className="min-h-screen bg-[#FDF9EE] dark:bg-[#171913]">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-6 lg:py-8">
+        {/* Top Department Banner (Avocado Olive + Charcoal Ink) */}
+        <div className="rounded-3xl bg-[#A7BF5E] text-[#252721] p-6 sm:p-8 mb-6 border-2 border-[#252721] shadow-[0_4px_0_#252721]">
+          <nav className="flex items-center gap-2 text-xs text-[#252721]/80 font-bold mb-2">
+            <Link to="/home" className="hover:underline">
               Trang chủ
             </Link>
             <span>/</span>
-            <Link to="/category" className="hover:text-white">
+            <Link to="/category" className="hover:underline">
               Ngành hàng
             </Link>
             {currentParentCategory && (
@@ -158,7 +158,7 @@ export default function CategoryPage() {
                 <span>/</span>
                 <button
                   onClick={() => navigate(`/category/${encodeURIComponent(currentParentCategory.name)}`)}
-                  className="hover:text-white cursor-pointer"
+                  className="hover:underline cursor-pointer"
                 >
                   {currentParentCategory.name}
                 </button>
@@ -167,23 +167,23 @@ export default function CategoryPage() {
             {category && currentParentCategory?.name !== category && (
               <>
                 <span>/</span>
-                <span className="text-white font-bold">{category}</span>
+                <span className="font-black">{category}</span>
               </>
             )}
           </nav>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+              <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">
                 {pageTitle}
               </h1>
-              <p className="text-xs sm:text-sm text-emerald-100/80 mt-1.5 max-w-2xl">
+              <p className="text-xs sm:text-sm text-[#252721]/85 mt-1.5 max-w-2xl font-medium">
                 {currentParentCategory?.description ||
                   'Thực phẩm tươi sạch bảo quản chuẩn nhiệt độ, giao tận bếp trong 2 giờ.'}
               </p>
             </div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/10 border border-white/15 text-xs font-bold shrink-0 w-fit">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FDF9EE] border border-[#252721] text-xs font-extrabold shrink-0 w-fit">
+              <span className="w-2 h-2 rounded-full bg-[#1F5C3A]" />
               <span>{filteredProducts.length} mặt hàng sẵn có</span>
             </div>
           </div>
@@ -197,8 +197,8 @@ export default function CategoryPage() {
               onClick={() => navigate('/category')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 !category
-                  ? 'bg-[#0F3D2E] text-white shadow-[0_2px_0_#071f17]'
-                  : 'bg-[#F3F2EC] dark:bg-white/6 text-stone-700 dark:text-stone-200 hover:bg-stone-200/80'
+                  ? 'bg-[#252721] text-[#FDF9EE]'
+                  : 'bg-[#FAF3DF] dark:bg-white/6 text-[#252721] dark:text-stone-200 hover:bg-[#F4C44E]/40'
               }`}
             >
               Tất cả quầy hàng
@@ -212,8 +212,8 @@ export default function CategoryPage() {
                   onClick={() => navigate(`/category/${encodeURIComponent(cat.name)}`)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#0F3D2E] text-white shadow-[0_2px_0_#071f17]'
-                      : 'bg-[#F3F2EC] dark:bg-white/6 text-stone-700 dark:text-stone-200 hover:bg-stone-200/80'
+                      ? 'bg-[#252721] text-[#FDF9EE]'
+                      : 'bg-[#FAF3DF] dark:bg-white/6 text-[#252721] dark:text-stone-200 hover:bg-[#F4C44E]/40'
                   }`}
                 >
                   {cat.name}
@@ -261,8 +261,8 @@ export default function CategoryPage() {
                 onClick={() => setFilterType('all')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all ${
                   filterType === 'all'
-                    ? 'bg-emerald-600 text-white shadow-[0_2px_0_#116932]'
-                    : 'bg-[#F3F2EC] dark:bg-white/6 text-stone-700 dark:text-stone-300'
+                    ? 'bg-[#F4C44E] text-[#252721] border border-[#252721]'
+                    : 'bg-[#FAF3DF] dark:bg-white/6 text-[#4A4B42] dark:text-stone-300'
                 }`}
               >
                 <LayoutGrid size={13} />
@@ -272,8 +272,8 @@ export default function CategoryPage() {
                 onClick={() => setFilterType('sale')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all ${
                   filterType === 'sale'
-                    ? 'bg-rose-600 text-white shadow-[0_2px_0_#9f1239]'
-                    : 'bg-[#F3F2EC] dark:bg-white/6 text-stone-700 dark:text-stone-300'
+                    ? 'bg-[#DC8458] text-white border border-[#252721]'
+                    : 'bg-[#FAF3DF] dark:bg-white/6 text-[#4A4B42] dark:text-stone-300'
                 }`}
               >
                 <Tag size={13} />
@@ -283,8 +283,8 @@ export default function CategoryPage() {
                 onClick={() => setFilterType('featured')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all ${
                   filterType === 'featured'
-                    ? 'bg-amber-600 text-white shadow-[0_2px_0_#92400e]'
-                    : 'bg-[#F3F2EC] dark:bg-white/6 text-stone-700 dark:text-stone-300'
+                    ? 'bg-[#A7BF5E] text-[#252721] border border-[#252721]'
+                    : 'bg-[#FAF3DF] dark:bg-white/6 text-[#4A4B42] dark:text-stone-300'
                 }`}
               >
                 <Sparkles size={13} />

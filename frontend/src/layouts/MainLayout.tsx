@@ -19,11 +19,11 @@ export default function MainLayout() {
     location.pathname.startsWith('/flash-sale');
 
   return (
-    <div className="font-sans flex flex-col min-h-screen bg-[#F7F6F2] dark:bg-[#0E1311] text-stone-900 dark:text-stone-100">
+    <div className="font-sans flex flex-col min-h-screen bg-[#FDF9EE] dark:bg-[#171913] text-[#252721] dark:text-[#F7F4E8]">
       <Header />
       <main
         className={`flex-1 ${
-          isFullWidthPage ? 'w-full' : 'w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8'
+          isFullWidthPage ? 'w-full' : 'w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-8'
         }`}
       >
         <Outlet />

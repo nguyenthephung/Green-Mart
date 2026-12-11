@@ -2,85 +2,93 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   GREENMART 3D TACTILE RETAIL DESIGN SYSTEM
-   Warm Alabaster Studio Canvas + Botanical Forest + Tactile Keycap Elevation
+   GREENMART EDITORIAL ORGANIC DESIGN SYSTEM
+   Inspired by Misfits Market: Warm Cream Canvas + Golden Mustard + Avocado Olive
    ========================================================================== */
 
 :root {
   --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif-brand: 'Fraunces', Georgia, serif;
 
-  /* Light Mode Studio Palette */
-  --canvas-bg: #f7f6f2;
+  /* Misfits-Inspired Warm Editorial Palette */
+  --canvas-bg: #fdf9ee;
+  --header-bg: #faf3df;
   --surface-bg: #ffffff;
-  --surface-subtle: #f1f0ea;
-  --pedestal-top: #f5f5f0;
-  --pedestal-bottom: #eaeae2;
-  --border-subtle: rgba(15, 41, 30, 0.08);
-  --border-strong: rgba(15, 41, 30, 0.15);
+  --surface-warm: #f6eed8;
+  --pedestal-top: #f8f1dd;
+  --pedestal-bottom: #efe5c8;
+  --ink: #252721;
+  --ink-muted: #5a5b50;
+  --border-subtle: rgba(37, 39, 33, 0.12);
+  --border-strong: rgba(37, 39, 33, 0.24);
 
-  --forest-950: #092218;
-  --forest-900: #0f3d2e;
-  --forest-800: #16533f;
-  --leaf-600: #16a34a;
-  --leaf-500: #22c55e;
-  --citrus-600: #ea580c;
+  --mustard: #f4c44e;
+  --mustard-hover: #ebb635;
+  --avocado: #a7bf5e;
+  --terracotta: #dc8458;
+  --ochre: #e4b65e;
+  --butter: #f7e3ac;
+  --forest: #1f5c3a;
 
   /* Backward-compatible semantic variables for subpages */
   --color-bg-primary: 255 255 255;
-  --color-bg-secondary: 245 244 238;
+  --color-bg-secondary: 250 243 223;
   --color-bg-card: 255 255 255;
-  --color-bg-input: 244 243 238;
-  --color-bg-header: 255 255 255;
-  --color-bg-emerald: 238 247 241;
-  --color-bg-green: 247 246 242;
-  --color-bg-teal: 241 247 244;
+  --color-bg-input: 248 242 223;
+  --color-bg-header: 250 243 223;
+  --color-bg-emerald: 238 245 224;
+  --color-bg-green: 253 249 238;
+  --color-bg-teal: 246 238 216;
   --color-bg-overlay: 0 0 0;
 
-  --color-text-primary: 17 24 20;
-  --color-text-secondary: 71 84 76;
-  --color-text-muted: 112 124 116;
-  --color-text-gray-600: 71 84 76;
-  --color-text-gray-700: 45 56 49;
-  --color-text-gray-800: 23 32 27;
+  --color-text-primary: 37 39 33;
+  --color-text-secondary: 74 75 66;
+  --color-text-muted: 109 110 98;
+  --color-text-gray-600: 74 75 66;
+  --color-text-gray-700: 55 57 48;
+  --color-text-gray-800: 37 39 33;
 
-  --color-border-default: 228 227 219;
-  --color-border-input: 214 213 204;
-  --color-green-primary: 22 163 74;
-  --color-green-secondary: 21 128 61;
+  --color-border-default: 221 213 191;
+  --color-border-input: 204 195 168;
+  --color-green-primary: 31 92 58;
+  --color-green-secondary: 24 74 46;
   --color-text-inverted: 255 255 255;
 }
 
 .dark {
-  --canvas-bg: #0e1311;
-  --surface-bg: #161d1a;
-  --surface-subtle: #1d2622;
-  --pedestal-top: #1d2723;
-  --pedestal-bottom: #141b18;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  --canvas-bg: #171913;
+  --header-bg: #1d2018;
+  --surface-bg: #22251c;
+  --surface-warm: #2a2e23;
+  --pedestal-top: #2c3025;
+  --pedestal-bottom: #22261c;
+  --ink: #f7f4e8;
+  --ink-muted: #b6b7a6;
+  --border-subtle: rgba(247, 244, 232, 0.12);
+  --border-strong: rgba(247, 244, 232, 0.25);
 
-  --color-bg-primary: 22 29 26;
-  --color-bg-secondary: 29 38 34;
-  --color-bg-card: 22 29 26;
-  --color-bg-input: 34 45 40;
-  --color-bg-header: 18 24 21;
-  --color-bg-emerald: 17 42 32;
-  --color-bg-green: 14 19 17;
-  --color-bg-teal: 19 36 31;
+  --color-bg-primary: 34 37 28;
+  --color-bg-secondary: 42 46 35;
+  --color-bg-card: 34 37 28;
+  --color-bg-input: 46 50 38;
+  --color-bg-header: 29 32 24;
+  --color-bg-emerald: 32 45 28;
+  --color-bg-green: 23 25 19;
+  --color-bg-teal: 30 35 26;
   --color-bg-overlay: 0 0 0;
 
-  --color-text-primary: 244 246 244;
-  --color-text-secondary: 184 196 188;
-  --color-text-muted: 134 148 139;
-  --color-text-gray-600: 184 196 188;
-  --color-text-gray-700: 212 222 215;
-  --color-text-gray-800: 240 244 241;
+  --color-text-primary: 247 244 232;
+  --color-text-secondary: 196 197 182;
+  --color-text-muted: 148 150 135;
+  --color-text-gray-600: 196 197 182;
+  --color-text-gray-700: 222 222 208;
+  --color-text-gray-800: 245 242 230;
 
-  --color-border-default: 42 54 48;
-  --color-border-input: 52 66 59;
-  --color-green-primary: 34 197 94;
-  --color-green-secondary: 22 163 74;
+  --color-border-default: 56 60 47;
+  --color-border-input: 72 77 61;
+  --color-green-primary: 167 191 94;
+  --color-green-secondary: 142 168 72;
 }
 
 @layer base {
@@ -90,6 +98,7 @@
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--canvas-bg);
     color: rgb(var(--color-text-primary));
+    scroll-behavior: smooth;
   }
 
   body {
@@ -105,66 +114,53 @@
   letter-spacing: -0.025em;
 }
 
+.font-brand {
+  font-family: var(--font-serif-brand);
+  letter-spacing: -0.02em;
+}
+
 /* ==========================================================================
-   3D TACTILE SURFACES, PEDESTALS & PHYSICAL PUSH BUTTONS
+   CRISP EDITORIAL CARDS, PEDESTALS & TACTILE BUTTONS
    ========================================================================== */
 
-/* Physical 3D Retail Card */
 .card-3d {
   background: var(--surface-bg);
   border: 1px solid var(--border-subtle);
-  border-radius: 1.25rem;
+  border-radius: 1.15rem;
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
-    0 2px 4px -1px rgba(12, 32, 23, 0.04),
-    0 10px 24px -6px rgba(12, 32, 23, 0.07),
-    0 3px 0 0 rgba(12, 32, 23, 0.03);
+    0 2px 6px rgba(37, 39, 33, 0.04),
+    0 12px 28px -10px rgba(37, 39, 33, 0.08);
   transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.22s ease;
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
 }
 
 .dark .card-3d {
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
-    0 4px 12px -2px rgba(0, 0, 0, 0.4),
-    0 16px 32px -8px rgba(0, 0, 0, 0.5),
-    0 3px 0 0 rgba(0, 0, 0, 0.35);
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    0 14px 30px -10px rgba(0, 0, 0, 0.45);
 }
 
 .card-3d-hover:hover {
-  transform: translateY(-5px);
-  border-color: rgba(22, 163, 74, 0.28);
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.95) inset,
-    0 12px 24px -6px rgba(12, 32, 23, 0.09),
-    0 24px 44px -12px rgba(15, 61, 46, 0.14),
-    0 5px 0 0 rgba(22, 163, 74, 0.12);
+    0 12px 24px -8px rgba(37, 39, 33, 0.12),
+    0 4px 0 0 rgba(37, 39, 33, 0.08);
 }
 
 .dark .card-3d-hover:hover {
-  border-color: rgba(34, 197, 94, 0.35);
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.1) inset,
-    0 18px 36px -8px rgba(0, 0, 0, 0.65),
-    0 4px 0 0 rgba(34, 197, 94, 0.18);
+    0 14px 30px -8px rgba(0, 0, 0, 0.6),
+    0 3px 0 0 rgba(244, 196, 78, 0.22);
 }
 
-/* Studio 3D Plinth / Pedestal for Product Imagery */
+/* Warm Sand Photo Pedestal */
 .pedestal-3d {
   position: relative;
   background: linear-gradient(180deg, var(--pedestal-top) 0%, var(--pedestal-bottom) 100%);
-  border-radius: 1rem;
-  box-shadow:
-    0 2px 5px rgba(12, 32, 23, 0.04) inset,
-    0 -1px 0 rgba(255, 255, 255, 0.7) inset;
-}
-
-.dark .pedestal-3d {
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.4) inset,
-    0 -1px 0 rgba(255, 255, 255, 0.05) inset;
+  border-radius: 0.9rem;
 }
 
 .pedestal-shadow::after {
@@ -172,93 +168,81 @@
   position: absolute;
   left: 18%;
   right: 18%;
-  bottom: 10px;
-  height: 14px;
-  background: radial-gradient(ellipse at center, rgba(12, 32, 23, 0.18) 0%, transparent 72%);
+  bottom: 8px;
+  height: 12px;
+  background: radial-gradient(ellipse at center, rgba(37, 39, 33, 0.14) 0%, transparent 72%);
   filter: blur(4px);
   pointer-events: none;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
 }
 
-.group:hover .pedestal-shadow::after {
-  transform: scaleX(0.85);
-  opacity: 0.75;
-}
-
-/* Tactile 3D Keycap Primary Button (Leaf Green) */
+/* Misfits Signature Golden Mustard CTA Button */
+.btn-mustard,
 .btn-3d-green {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
-  border: 1px solid #15803d;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.32) inset,
-    0 4px 0 #116932,
-    0 8px 18px -4px rgba(22, 163, 74, 0.38);
+  color: #252721;
+  background-color: #f4c44e;
+  border: 1.5px solid #252721;
+  box-shadow: 0 3px 0 #252721;
   transition:
     transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.15s ease;
+    background-color 0.15s ease;
   cursor: pointer;
 }
 
+.btn-mustard:hover:not(:disabled),
 .btn-3d-green:hover:not(:disabled) {
-  filter: brightness(1.04);
+  background-color: #f0b932;
   transform: translateY(-1px);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.4) inset,
-    0 5px 0 #116932,
-    0 12px 22px -4px rgba(22, 163, 74, 0.45);
+  box-shadow: 0 4px 0 #252721;
 }
 
+.btn-mustard:active:not(:disabled),
 .btn-3d-green:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.2) inset,
-    0 1px 0 #116932,
-    0 3px 8px -2px rgba(22, 163, 74, 0.3);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #252721;
 }
 
-/* Tactile 3D Botanical Forest Dark Button */
+/* Ink Charcoal Dark Tactile Button */
 .btn-3d-dark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(180deg, #16533f 0%, #0f3d2e 100%);
-  border: 1px solid #09281e;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.2) inset,
-    0 4px 0 #072017,
-    0 10px 20px -5px rgba(9, 34, 24, 0.35);
+  color: #fdf9ee;
+  background-color: #252721;
+  border: 1.5px solid #252721;
+  box-shadow: 0 3px 0 #0d0e0b;
   transition:
     transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s ease;
   cursor: pointer;
+}
+
+.dark .btn-3d-dark {
+  background-color: #a7bf5e;
+  color: #171913;
+  border-color: #171913;
+  box-shadow: 0 3px 0 #0d0e0b;
 }
 
 .btn-3d-dark:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.25) inset,
-    0 5px 0 #072017,
-    0 14px 24px -5px rgba(9, 34, 24, 0.42);
+  box-shadow: 0 4px 0 #0d0e0b;
 }
 
 .btn-3d-dark:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 1px 0 #072017,
-    0 3px 8px -2px rgba(9, 34, 24, 0.3);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0d0e0b;
 }
 
-/* Tactile 3D Warm Citrus / Deal Button */
+/* Terracotta Deal Button */
 .btn-3d-orange {
   display: inline-flex;
   align-items: center;
@@ -266,85 +250,85 @@
   gap: 0.5rem;
   font-weight: 700;
   color: #ffffff;
-  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
-  border: 1px solid #c2410c;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.35) inset,
-    0 4px 0 #9a3412,
-    0 10px 20px -4px rgba(234, 88, 12, 0.36);
+  background-color: #dc8458;
+  border: 1.5px solid #252721;
+  box-shadow: 0 3px 0 #252721;
   transition:
     transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s ease;
   cursor: pointer;
 }
 
 .btn-3d-orange:hover:not(:disabled) {
+  background-color: #d07346;
   transform: translateY(-1px);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.4) inset,
-    0 5px 0 #9a3412,
-    0 14px 24px -4px rgba(234, 88, 12, 0.44);
+  box-shadow: 0 4px 0 #252721;
 }
 
 .btn-3d-orange:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #9a3412;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #252721;
 }
 
-/* Tactile 3D White / Stone Keycap Button */
+/* Crisp White / Cream Outline Tactile Button */
 .btn-3d-white {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  font-weight: 600;
-  color: #132a20;
-  background: linear-gradient(180deg, #ffffff 0%, #f4f3ed 100%);
-  border: 1px solid rgba(15, 41, 30, 0.12);
-  box-shadow:
-    0 1px 0 #ffffff inset,
-    0 3px 0 #dcdad0,
-    0 6px 14px -4px rgba(15, 41, 30, 0.08);
+  font-weight: 700;
+  color: #252721;
+  background-color: #ffffff;
+  border: 1.5px solid #252721;
+  box-shadow: 0 3px 0 #252721;
   transition:
     transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.15s ease;
+    background-color 0.15s ease;
   cursor: pointer;
 }
 
 .dark .btn-3d-white {
-  color: #eef2ef;
-  background: linear-gradient(180deg, #222d28 0%, #19221e 100%);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.08) inset,
-    0 3px 0 #0c110f,
-    0 6px 14px -4px rgba(0, 0, 0, 0.45);
+  color: #f7f4e8;
+  background-color: #262a20;
+  border-color: rgba(247, 244, 232, 0.35);
+  box-shadow: 0 3px 0 #0d0e0b;
 }
 
 .btn-3d-white:hover:not(:disabled) {
+  background-color: #faf3df;
   transform: translateY(-1px);
-  border-color: rgba(22, 163, 74, 0.35);
+  box-shadow: 0 4px 0 #252721;
+}
+
+.dark .btn-3d-white:hover:not(:disabled) {
+  background-color: #32372a;
 }
 
 .btn-3d-white:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #dcdad0;
+  box-shadow: 0 1px 0 #252721;
 }
 
-.dark .btn-3d-white:active:not(:disabled) {
-  box-shadow: 0 1px 0 #0c110f;
-}
-
-/* Floating 3D animations */
-@keyframes floatSlow {
-  0%,
+/* Marquee Ticker Animation */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
   100% {
-    transform: translate3d(0, 0, 0);
+    transform: translateX(-50%);
   }
-  50% {
-    transform: translate3d(0, -8px, 0);
-  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 @keyframes fadeIn {
@@ -365,10 +349,6 @@
   to {
     width: 0%;
   }
-}
-
-.animate-float-slow {
-  animation: floatSlow 5s ease-in-out infinite;
 }
 
 .animate-fadeIn {
@@ -434,57 +414,41 @@
 
 /* Order status badges */
 .status-completed {
-  background-color: #dcfce7;
-  color: #15803d;
-  border-color: #bbf7d0;
+  background-color: #e9f2d4;
+  color: #2f5c1e;
+  border-color: #c2db8f;
 }
 .dark .status-completed {
-  background-color: rgba(34, 197, 94, 0.18);
-  color: #4ade80;
-  border-color: #166534;
+  background-color: rgba(167, 191, 94, 0.18);
+  color: #c7e07e;
+  border-color: #5b6e28;
 }
 .status-cancelled {
-  background-color: #fee2e2;
-  color: #b91c1c;
-  border-color: #fca5a5;
+  background-color: #fce2da;
+  color: #a6341d;
+  border-color: #f4b7a7;
 }
 .dark .status-cancelled {
-  background-color: rgba(239, 68, 68, 0.18);
-  color: #f87171;
-  border-color: #991b1b;
+  background-color: rgba(220, 132, 88, 0.2);
+  color: #f3a181;
+  border-color: #8c3d22;
 }
 .status-processing {
-  background-color: #dbeafe;
-  color: #1d4ed8;
-  border-color: #93c5fd;
-}
-.dark .status-processing {
-  background-color: rgba(59, 130, 246, 0.18);
-  color: #60a5fa;
-  border-color: #1e3a8a;
+  background-color: #fbf0cf;
+  color: #876212;
+  border-color: #efd487;
 }
 .status-pending {
-  background-color: #ffedd5;
-  color: #c2410c;
-  border-color: #fdba74;
-}
-.dark .status-pending {
-  background-color: rgba(249, 115, 22, 0.18);
-  color: #fb923c;
-  border-color: #9a3412;
+  background-color: #fbe5d4;
+  color: #a8491d;
+  border-color: #f2be96;
 }
 .status-shipping {
-  background-color: #f3e8ff;
-  color: #7e22ce;
-  border-color: #c4b5fd;
-}
-.dark .status-shipping {
-  background-color: rgba(168, 85, 247, 0.18);
-  color: #c4b5fd;
-  border-color: #581c87;
+  background-color: #eee8f8;
+  color: #5b3391;
+  border-color: #d2c1ee;
 }
 
-/* Flying cart item */
 .flying-item {
   position: fixed;
   z-index: 9999;
@@ -492,7 +456,6 @@
   transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Scrollbar polish */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

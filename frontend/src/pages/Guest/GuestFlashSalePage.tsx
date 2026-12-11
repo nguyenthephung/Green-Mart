@@ -38,32 +38,31 @@ const GuestFlashSalePage: React.FC = () => {
   const salesList = tab === 'active' ? activeFlashSales : upcomingFlashSales;
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#0E1311]">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-[#FDF9EE] dark:bg-[#171913]">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Hero Stage */}
-        <div className="rounded-3xl p-7 sm:p-10 bg-gradient-to-br from-[#26120D] via-[#3F170F] to-[#1A0E0B] text-white shadow-[0_6px_0_#130906,0_24px_48px_-12px_rgba(154,52,18,0.38)] border border-orange-500/25 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="rounded-3xl p-7 sm:p-10 bg-[#DC8458] text-[#252721] border-2 border-[#252721] shadow-[0_5px_0_#252721] mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-orange-600 text-white text-xs font-extrabold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#252721] text-[#F4C44E] text-xs font-extrabold uppercase tracking-wider">
               <Flame size={14} className="fill-current" />
               <span>Khung giờ vàng mỗi ngày</span>
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold">
+            <h1 className="font-display text-3xl sm:text-4xl font-black">
               Săn Flash Deal Thực Phẩm Tươi
             </h1>
-            <p className="text-sm text-orange-100/80 max-w-xl">
+            <p className="text-sm text-[#252721]/85 max-w-xl font-medium">
               Số lượng giới hạn theo từng khung giờ. Đặt nhanh để giữ mức giá ưu đãi tốt nhất trong
               ngày.
             </p>
           </div>
 
-          {/* Toggle Pills */}
-          <div className="inline-flex p-1.5 rounded-2xl bg-black/30 border border-white/10 w-fit">
+          <div className="inline-flex p-1.5 rounded-2xl bg-[#FDF9EE] border border-[#252721] w-fit">
             <button
               onClick={() => setTab('active')}
               className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                 tab === 'active'
-                  ? 'bg-orange-500 text-white shadow-[0_2px_0_#9a3412]'
-                  : 'text-orange-100/75 hover:text-white'
+                  ? 'bg-[#F4C44E] text-[#252721] border border-[#252721]'
+                  : 'text-[#5A5B50] hover:text-[#252721]'
               }`}
             >
               Đang diễn ra ({activeFlashSales.length})
@@ -72,8 +71,8 @@ const GuestFlashSalePage: React.FC = () => {
               onClick={() => setTab('upcoming')}
               className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                 tab === 'upcoming'
-                  ? 'bg-orange-500 text-white shadow-[0_2px_0_#9a3412]'
-                  : 'text-orange-100/75 hover:text-white'
+                  ? 'bg-[#F4C44E] text-[#252721] border border-[#252721]'
+                  : 'text-[#5A5B50] hover:text-[#252721]'
               }`}
             >
               Sắp mở bán ({upcomingFlashSales.length})

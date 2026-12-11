@@ -276,10 +276,10 @@ const ProductDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#0E1311]">
+    <div className="min-h-screen bg-[#FDF9EE] dark:bg-[#171913]">
       <BannerManager page="product" categoryId={product?.category} />
 
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-9">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-6 lg:py-9">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs font-semibold text-stone-500 dark:text-stone-400 mb-6 overflow-x-auto whitespace-nowrap">
           <Link to="/home" className="hover:text-emerald-700 dark:hover:text-emerald-400">
@@ -453,7 +453,7 @@ const ProductDetailPage: React.FC = () => {
             <div className="pedestal-3d p-5 flex flex-wrap items-baseline justify-between gap-4">
               <div>
                 <div className="flex items-baseline gap-3 flex-wrap">
-                  <span className="font-display text-3xl sm:text-4xl font-extrabold text-emerald-700 dark:text-emerald-400">
+                  <span className="font-display text-3xl sm:text-4xl font-black text-[#1F5C3A] dark:text-[#A7BF5E]">
                     {priceData.price.toLocaleString('vi-VN')}₫
                   </span>
                   {product.unit && (
@@ -513,7 +513,7 @@ const ProductDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => performAddToCart(false)}
-                  className="btn-3d-green py-3.5 px-6 rounded-2xl text-sm sm:text-base"
+                  className="btn-mustard py-3.5 px-6 rounded-xl text-sm sm:text-base"
                 >
                   <ShoppingBag size={18} />
                   <span>Thêm vào giỏ hàng</span>
@@ -522,7 +522,7 @@ const ProductDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => performAddToCart(true)}
-                  className="btn-3d-dark py-3.5 px-6 rounded-2xl text-sm sm:text-base"
+                  className="btn-3d-dark py-3.5 px-6 rounded-xl text-sm sm:text-base"
                 >
                   <span>Mua ngay</span>
                 </button>

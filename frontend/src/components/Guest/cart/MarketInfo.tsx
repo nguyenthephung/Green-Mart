@@ -62,7 +62,7 @@ export default function MarketInfo() {
   return (
     <div className="card-3d p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3.5">
-        <div className="w-11 h-11 rounded-2xl bg-[#0F3D2E] text-emerald-300 flex items-center justify-center shadow-[0_3px_0_#071f17] shrink-0">
+        <div className="w-11 h-11 rounded-2xl bg-[#A7BF5E] border border-[#252721] text-[#252721] flex items-center justify-center shadow-[0_2px_0_#252721] shrink-0">
           <Store size={20} />
         </div>
         <div>

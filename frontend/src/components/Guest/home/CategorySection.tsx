@@ -26,30 +26,25 @@ const CategorySection: React.FC<CategorySectionProps> = ({
 
   return (
     <section className="space-y-5">
-      {/* Clean Editorial Retail Shelf Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-3 border-b border-stone-200/80 dark:border-white/10">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-3 border-b border-[#DFD7C1] dark:border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-2 h-7 rounded-full bg-emerald-600 shadow-[0_2px_6px_rgba(22,163,74,0.35)]" />
+          <div className="w-2.5 h-7 rounded-full bg-[#A7BF5E] border border-[#252721]" />
           <div>
-            <h3 className="font-display text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white tracking-tight">
+            <h3 className="font-display text-xl sm:text-2xl font-black text-[#252721] dark:text-white tracking-tight">
               {title}
             </h3>
-            <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">
+            <p className="text-xs font-semibold text-[#6D6E62] dark:text-stone-400 mt-0.5">
               {productCount} sản phẩm sẵn hàng • Giao tươi trong 2 giờ
             </p>
           </div>
         </div>
 
-        <Link
-          to={viewMoreLink}
-          className="btn-3d-white px-4 py-2 rounded-xl text-xs sm:text-[13px]"
-        >
+        <Link to={viewMoreLink} className="btn-3d-white px-4 py-2 rounded-xl text-xs sm:text-[13px]">
           <span>Xem tất cả ({productCount})</span>
           <ArrowRight size={14} />
         </Link>
       </div>
 
-      {/* 4-Column / 5-Column Responsive 3D Product Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
         {products.map(product => (
           <ProductCard
