@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies and build
-        run: npm ci --legacy-peer-deps && npm run build
+        run: npm ci --legacy-peer-deps && npm run build:seo
         working-directory: ./frontend
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
