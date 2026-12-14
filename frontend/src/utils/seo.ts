@@ -1,11 +1,12 @@
 // SEO utilities and configurations
+import { SITE_URL } from '../config/appConfig';
 
 export const seoConfig = {
   defaultTitle: 'GreenMart - Thực phẩm tươi ngon, hữu cơ chất lượng cao',
   defaultDescription: 'GreenMart - Nền tảng thương mại điện tử hàng đầu về thực phẩm tươi ngon, hữu cơ. Rau củ quả tươi, thịt sạch, sữa tươi, giao hàng nhanh chóng tận nhà.',
   defaultKeywords: 'greenmart, thực phẩm hữu cơ, rau củ quả tươi, thịt sạch, sữa tươi, thực phẩm online, giao hàng nhanh, an toàn thực phẩm, organic food vietnam',
   siteName: 'GreenMart',
-  siteUrl: 'https://greenmart.vn',
+  siteUrl: SITE_URL,
   defaultImage: '/logo.jpg',
   social: {
     facebook: 'https://facebook.com/greenmart.vn',
@@ -34,10 +35,10 @@ export const generatePageSEO = (page: string, data?: any) => {
           "@context": "https://schema.org",
           "@type": "WebSite",
           "name": "GreenMart",
-          "url": "https://greenmart.vn",
+          "url": SITE_URL,
           "potentialAction": {
             "@type": "SearchAction",
-            "target": "https://greenmart.vn/search?q={search_term_string}",
+            "target": `${SITE_URL}/search?search={search_term_string}`,
             "query-input": "required name=search_term_string"
           }
         }
@@ -152,7 +153,7 @@ export const generateBreadcrumbStructuredData = (breadcrumbs: Array<{name: strin
       "@type": "ListItem",
       "position": index + 1,
       "name": item.name,
-      "item": `https://greenmart.vn${item.url}`
+      "item": `${SITE_URL}${item.url}`
     }))
   };
 };

@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -28,51 +27,60 @@ export default defineConfig({
     },
   },
   build: {
-    // Production optimizations
     minify: 'esbuild',
     target: 'es2020',
-    
+
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          router: ['react-router-dom'],
-          ui: ['lucide-react', '@heroicons/react'],
-          utils: ['zustand', 'axios'],
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('recharts') || id.includes('d3-')) {
+              return 'charts';
+            }
+            if (id.includes('react-custom-roulette')) {
+              return 'roulette';
+            }
+            if (
+              id.includes('lucide-react') ||
+              id.includes('@heroicons/react') ||
+              id.includes('react-icons')
+            ) {
+              return 'icons';
+            }
+            if (id.includes('react-router')) {
+              return 'router';
+            }
+            if (id.includes('zustand') || id.includes('axios')) {
+              return 'utils';
+            }
+          }
+          return undefined;
         },
-        // Clean asset naming
-        assetFileNames: (assetInfo) => {
+        assetFileNames: assetInfo => {
           const info = assetInfo.name?.split('.') ?? [];
           const extType = info[info.length - 1];
           if (/png|jpe?g|svg|gif|tiff|bmp|ico/i.test(extType ?? '')) {
-            return `assets/images/[name]-[hash][extname]`;
+            return 'assets/images/[name]-[hash][extname]';
           }
           if (/css/i.test(extType ?? '')) {
-            return `assets/css/[name]-[hash][extname]`;
+            return 'assets/css/[name]-[hash][extname]';
           }
-          return `assets/[name]-[hash][extname]`;
+          return 'assets/[name]-[hash][extname]';
         },
         chunkFileNames: 'assets/js/[name]-[hash].js',
         entryFileNames: 'assets/js/[name]-[hash].js',
       },
-      
-      // Tree shaking optimization
       treeshake: {
         preset: 'recommended',
       },
     },
-    
-    // Security: Remove source maps in production
+
     sourcemap: process.env.NODE_ENV !== 'production',
-    
-    // Performance monitoring
     reportCompressedSize: true,
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 600,
   },
-  
-  // Environment variables validation
+
   envPrefix: ['VITE_'],
-  // PWA and SEO optimizations
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
   },

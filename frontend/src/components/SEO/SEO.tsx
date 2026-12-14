@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { SITE_URL } from '../../config/appConfig';
 
 interface SEOProps {
   title?: string;
@@ -21,7 +22,7 @@ const SEO: React.FC<SEOProps> = ({
   structuredData
 }) => {
   const location = useLocation();
-  const currentUrl = url || `https://greenmart.vn${location.pathname}`;
+  const currentUrl = url || `${SITE_URL}${location.pathname}`;
 
   useEffect(() => {
     // Update document title

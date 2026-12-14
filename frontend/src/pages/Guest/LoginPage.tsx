@@ -3,6 +3,7 @@ import { useUserStore } from '../../stores/useUserStore';
 import { useToast } from '../../hooks/useNewToast';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock, ArrowLeft, ShieldCheck, Clock, Leaf } from 'lucide-react';
+import { API_BASE_URL, API_ORIGIN } from '../../config/appConfig';
 import vegHero from '../../assets/category-hero/vegetables.jpg';
 
 interface LoginFormData {
@@ -40,7 +41,7 @@ const LoginPage: React.FC = () => {
       setError('');
 
       const popup = window.open(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth/${provider}`,
+        `${API_BASE_URL}/auth/${provider}`,
         'socialLogin',
         'width=500,height=600,scrollbars=yes,resizable=yes'
       );
@@ -50,10 +51,7 @@ const LoginPage: React.FC = () => {
       }
 
       const messageListener = async (event: MessageEvent) => {
-        if (
-          event.origin !==
-          (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace('/api', '')
-        ) {
+        if (event.origin !== API_ORIGIN) {
           return;
         }
 

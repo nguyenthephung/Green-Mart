@@ -384,7 +384,8 @@ export class AuthController {
       const { code } = req.query;
 
       if (!code) {
-        return res.redirect(`${process.env.FRONTEND_URL}/login?error=google_auth_failed`);
+        const frontendBase = process.env.FRONTEND_URL || 'https://greenmart.thephung.io.vn';
+        return res.redirect(`${frontendBase}/login?error=google_auth_failed`);
       }
 
       // Exchange code for access token
@@ -405,7 +406,8 @@ export class AuthController {
       const tokenData = await tokenResponse.json();
 
       if (!tokenData.access_token) {
-        return res.redirect(`${process.env.FRONTEND_URL}/login?error=google_token_failed`);
+        const frontendBase = process.env.FRONTEND_URL || 'https://greenmart.thephung.io.vn';
+        return res.redirect(`${process.env.FRONTEND_URL ? frontendBase : frontendBase}/login?error=google_token_failed`);
       }
 
       // Get user info from Google
@@ -440,31 +442,36 @@ export class AuthController {
       // Generate JWT token
       const token = generateToken(user._id as string);
 
-      // Send success message to popup
+      // Send success message to popup safely (escape '<' to prevent script break/XSS & support custom domains)
+      const safeUserPayload = JSON.stringify({
+        id: (user._id as mongoose.Types.ObjectId).toString(),
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        status: user.status,
+        isVerified: user.isVerified,
+        avatar: user.avatar,
+        address: user.address,
+        dateOfBirth: user.dateOfBirth,
+        gender: user.gender,
+        joinDate: user.createdAt,
+        lastLogin: user.lastLogin,
+        totalOrders: 0,
+        totalSpent: 0,
+        vouchers: user.vouchers || {}
+      }).replace(/</g, '\\u003c');
+      const targetOrigin = process.env.FRONTEND_URL || 'https://greenmart.thephung.io.vn';
+
       const successScript = `
         <script>
-          window.opener.postMessage({
-            type: 'SOCIAL_LOGIN_SUCCESS',
-            token: '${token}',
-            user: ${JSON.stringify({
-              id: (user._id as mongoose.Types.ObjectId).toString(),
-              name: user.name,
-              email: user.email,
-              phone: user.phone,
-              role: user.role,
-              status: user.status,
-              isVerified: user.isVerified,
-              avatar: user.avatar,
-              address: user.address,
-              dateOfBirth: user.dateOfBirth,
-              gender: user.gender,
-              joinDate: user.createdAt,
-              lastLogin: user.lastLogin,
-              totalOrders: 0,
-              totalSpent: 0,
-              vouchers: user.vouchers || {}
-            })}
-          }, '${process.env.FRONTEND_URL}');
+          if (window.opener) {
+            window.opener.postMessage({
+              type: 'SOCIAL_LOGIN_SUCCESS',
+              token: ${JSON.stringify(token)},
+              user: ${safeUserPayload}
+            }, ${JSON.stringify(targetOrigin)});
+          }
           window.close();
         </script>
       `;
@@ -472,12 +479,15 @@ export class AuthController {
       res.send(successScript);
     } catch (error) {
       console.error('Google callback error:', error);
+      const targetOrigin = process.env.FRONTEND_URL || 'https://greenmart.thephung.io.vn';
       const errorScript = `
         <script>
-          window.opener.postMessage({
-            type: 'SOCIAL_LOGIN_ERROR',
-            message: 'Đăng nhập Google thất bại'
-          }, '${process.env.FRONTEND_URL}');
+          if (window.opener) {
+            window.opener.postMessage({
+              type: 'SOCIAL_LOGIN_ERROR',
+              message: 'Đăng nhập Google thất bại'
+            }, ${JSON.stringify(targetOrigin)});
+          }
           window.close();
         </script>
       `;
@@ -511,7 +521,8 @@ export class AuthController {
       const { code } = req.query;
 
       if (!code) {
-        return res.redirect(`${process.env.FRONTEND_URL}/login?error=facebook_auth_failed`);
+        const frontendBase = process.env.FRONTEND_URL || 'https://greenmart.thephung.io.vn';
+        return res.redirect(`${frontendBase}/login?error=facebook_auth_failed`);
       }
 
       // Exchange code for access token
@@ -525,7 +536,8 @@ export class AuthController {
       const tokenData = await tokenResponse.json();
 
       if (!tokenData.access_token) {
-        return res.redirect(`${process.env.FRONTEND_URL}/login?error=facebook_token_failed`);
+        const frontendBase = process.env.FRONTEND_URL || 'https://greenmart.thephung.io.vn';
+        return res.redirect(`${frontendBase}/login?error=facebook_token_failed`);
       }
 
       // Get user info from Facebook
@@ -567,31 +579,36 @@ export class AuthController {
       // Generate JWT token
       const token = generateToken(user._id as string);
 
-      // Send success message to popup
+      // Send success message to popup safely
+      const safeFbUserPayload = JSON.stringify({
+        id: (user._id as mongoose.Types.ObjectId).toString(),
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        status: user.status,
+        isVerified: user.isVerified,
+        avatar: user.avatar,
+        address: user.address,
+        dateOfBirth: user.dateOfBirth,
+        gender: user.gender,
+        joinDate: user.createdAt,
+        lastLogin: user.lastLogin,
+        totalOrders: 0,
+        totalSpent: 0,
+        vouchers: user.vouchers || {}
+      }).replace(/</g, '\\u003c');
+      const targetOrigin = process.env.FRONTEND_URL || 'https://greenmart.thephung.io.vn';
+
       const successScript = `
         <script>
-          window.opener.postMessage({
-            type: 'SOCIAL_LOGIN_SUCCESS',
-            token: '${token}',
-            user: ${JSON.stringify({
-              id: (user._id as mongoose.Types.ObjectId).toString(),
-              name: user.name,
-              email: user.email,
-              phone: user.phone,
-              role: user.role,
-              status: user.status,
-              isVerified: user.isVerified,
-              avatar: user.avatar,
-              address: user.address,
-              dateOfBirth: user.dateOfBirth,
-              gender: user.gender,
-              joinDate: user.createdAt,
-              lastLogin: user.lastLogin,
-              totalOrders: 0,
-              totalSpent: 0,
-              vouchers: user.vouchers || {}
-            })}
-          }, '${process.env.FRONTEND_URL}');
+          if (window.opener) {
+            window.opener.postMessage({
+              type: 'SOCIAL_LOGIN_SUCCESS',
+              token: ${JSON.stringify(token)},
+              user: ${safeFbUserPayload}
+            }, ${JSON.stringify(targetOrigin)});
+          }
           window.close();
         </script>
       `;
@@ -599,12 +616,15 @@ export class AuthController {
       res.send(successScript);
     } catch (error) {
       console.error('Facebook callback error:', error);
+      const targetOrigin = process.env.FRONTEND_URL || 'https://greenmart.thephung.io.vn';
       const errorScript = `
         <script>
-          window.opener.postMessage({
-            type: 'SOCIAL_LOGIN_ERROR',
-            message: 'Đăng nhập Facebook thất bại'
-          }, '${process.env.FRONTEND_URL}');
+          if (window.opener) {
+            window.opener.postMessage({
+              type: 'SOCIAL_LOGIN_ERROR',
+              message: 'Đăng nhập Facebook thất bại'
+            }, ${JSON.stringify(targetOrigin)});
+          }
           window.close();
         </script>
       `;

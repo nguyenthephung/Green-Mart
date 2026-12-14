@@ -1,29 +1,24 @@
 User-agent: *
 Allow: /
 
-# Specific directives for search engines
-User-agent: Googlebot
-Allow: /
-Crawl-delay: 1
-
-User-agent: Bingbot
-Allow: /
-Crawl-delay: 1
-
 # Block admin and private areas
 Disallow: /admin/
 Disallow: /api/
-Disallow: /private/
-Disallow: /*.json$
-Disallow: /*?*sort=
-Disallow: /*?*filter=
+Disallow: /accountdetail
+Disallow: /myorder
+Disallow: /myaddress
+Disallow: /mypayment
+Disallow: /myvoucher
+Disallow: /checkout
+Disallow: /guest-checkout
 
-# Allow important pages
+# Allow public storefront routes
 Allow: /home
-Allow: /products
-Allow: /categories
+Allow: /category
+Allow: /productdetail
+Allow: /flash-sale
+Allow: /search
 Allow: /about
-Allow: /contact
+Allow: /policy
 
-# Sitemap location
-Sitemap: https://greenmart.vn/sitemap.xml
+Sitemap: https://greenmart.thephung.io.vn/sitemap.xml

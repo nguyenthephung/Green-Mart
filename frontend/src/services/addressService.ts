@@ -1,6 +1,6 @@
 import type { UserAddress } from '../components/Guest/Account/AddressSelector';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_BASE_URL } from '../config/appConfig';
 
 export interface AddressResponse {
   id: string; // MongoDB _id là string

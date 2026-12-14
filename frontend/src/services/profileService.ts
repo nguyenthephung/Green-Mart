@@ -1,4 +1,5 @@
 import { authAPI } from './api';
+import { API_BASE_URL } from '../config/appConfig';
 
 export interface UpdateProfileData {
   name?: string;
@@ -33,7 +34,6 @@ export const profileService = {
       const formData = new FormData();
       formData.append('avatar', file);
 
-      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
       const response = await fetch(`${API_BASE_URL}/upload/avatar`, {
         method: 'POST',
         headers: {

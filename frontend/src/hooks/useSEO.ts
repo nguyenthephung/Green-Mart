@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { generatePageSEO } from '../utils/seo';
+import { SITE_URL } from '../config/appConfig';
 
 interface UseSEOProps {
   page?: string;
@@ -62,7 +63,7 @@ export const useSEO = ({ page, data, title, description, keywords, image }: UseS
     updateMetaTag('og:title', finalSEOData.title, true);
     updateMetaTag('og:description', finalSEOData.description, true);
     updateMetaTag('og:image', finalSEOData.image, true);
-    updateMetaTag('og:url', `https://greenmart.vn${location.pathname}`, true);
+    updateMetaTag('og:url', `${SITE_URL}${location.pathname}`, true);
     
     // Update Twitter tags
     updateMetaTag('twitter:title', finalSEOData.title, true);
@@ -72,7 +73,7 @@ export const useSEO = ({ page, data, title, description, keywords, image }: UseS
     // Update canonical URL
     let canonicalElement = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
     if (canonicalElement) {
-      canonicalElement.href = `https://greenmart.vn${location.pathname}`;
+      canonicalElement.href = `${SITE_URL}${location.pathname}`;
     }
 
     // Add structured data if available

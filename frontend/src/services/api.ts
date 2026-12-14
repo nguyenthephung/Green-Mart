@@ -1,5 +1,4 @@
-// API configuration
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_BASE_URL } from '../config/appConfig';
 
 // Types
 export interface LoginData {
@@ -33,7 +32,7 @@ export interface User {
   lastLogin?: string;
   totalOrders: number;
   totalSpent: number;
-  vouchers?: { [voucherId: string]: number }; // New simple structure
+  vouchers?: { [voucherId: string]: number };
 }
 
 export interface ApiResponse<T> {
@@ -50,115 +49,171 @@ export interface AuthResponse {
   token: string;
 }
 
-// HTTP client utility
+// Deduplicate concurrent identical GET requests (prevents duplicate mount fetches)
+const inFlightGets = new Map<string, Promise<ApiResponse<any>>>();
+
+const DEFAULT_TIMEOUT_MS = 25000;
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+async function fetchWithTimeoutAndRetry(
+  url: string,
+  config: RequestInit,
+  maxRetries: number
+): Promise<Response> {
+  let lastError: any;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(url, {
+        ...config,
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+
+      if (RETRYABLE_STATUSES.has(response.status) && attempt < maxRetries) {
+        await sleep(1000 * (attempt + 1));
+        continue;
+      }
+
+      return response;
+    } catch (err: any) {
+      clearTimeout(timer);
+      lastError = err;
+
+      if (attempt < maxRetries) {
+        await sleep(1000 * (attempt + 1));
+        continue;
+      }
+    }
+  }
+
+  throw lastError;
+}
+
+// Resilient HTTP client utility
 export const apiClient = async <T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> => {
-  const url = `${API_BASE_URL}${endpoint}`;
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const url = `${API_BASE_URL}${normalizedEndpoint}`;
+  const method = (options.method || 'GET').toUpperCase();
+
+  const token = localStorage.getItem('token');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...((options.headers as Record<string, string>) || {}),
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
 
   const config: RequestInit = {
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
     ...options,
+    method,
+    headers,
   };
 
-  // Add token if exists
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers = {
-      ...config.headers,
-      Authorization: `Bearer ${token}`,
-    };
-  }
+  const executeRequest = async (): Promise<ApiResponse<T>> => {
+    try {
+      // Automatically retry GET requests up to 2 times for Render cold-start resilience
+      const response = await fetchWithTimeoutAndRetry(url, config, method === 'GET' ? 2 : 0);
+      const contentType = response.headers.get('content-type');
 
-  try {
-    const response = await fetch(url, config);
-
-    // Kiểm tra xem response có content không
-    const contentType = response.headers.get('content-type');
-
-    let data;
-    // Nếu response có content-type là JSON và có body
-    if (contentType && contentType.includes('application/json')) {
-      const text = await response.text();
-
-      if (text) {
-        try {
-          data = JSON.parse(text);
-        } catch (parseError) {
-          console.error('JSON Parse Error:', parseError);
-          throw new Error('Server trả về dữ liệu không hợp lệ');
+      let data: any;
+      if (contentType && contentType.includes('application/json')) {
+        const text = await response.text();
+        if (text) {
+          try {
+            data = JSON.parse(text);
+          } catch {
+            throw new Error('Máy chủ trả về dữ liệu không hợp lệ.');
+          }
+        } else {
+          data = { success: false, message: 'Máy chủ không trả về dữ liệu.' };
         }
       } else {
-        data = { success: false, message: 'Server không trả về dữ liệu' };
+        const text = await response.text();
+        data = {
+          success: response.ok,
+          message: response.ok ? 'Thành công' : text || 'Lỗi máy chủ',
+          data: null,
+        };
       }
-    } else {
-      // Nếu không phải JSON, tạo response object mặc định
-      const text = await response.text();
-      data = {
-        success: response.ok,
-        message: response.ok ? 'Thành công' : text || 'Lỗi server',
-        data: null,
-      };
-    }
 
-    // Handle 401 Unauthorized - Token expired or invalid
-    if (!response.ok && response.status === 401) {
-      // Remove invalid token
-      tokenManager.remove();
+      // Handle 401 Unauthorized - Token expired or invalid
+      if (!response.ok && response.status === 401) {
+        tokenManager.remove();
 
-      // Only redirect to login if not already on public pages
-      const currentPath = window.location.pathname;
-      const publicPaths = [
-        '/home',
-        '/login',
-        '/register',
-        '/about',
-        '/policy',
-        '/category',
-        '/productdetail',
-        '/search',
-        '/flash-sale',
-        '/guest-checkout',
-        '/guest-order-success',
-      ];
-      const isPublicPath = publicPaths.some(path => currentPath.startsWith(path));
+        const currentPath = window.location.pathname;
+        const publicPaths = [
+          '/home',
+          '/login',
+          '/register',
+          '/about',
+          '/policy',
+          '/category',
+          '/productdetail',
+          '/search',
+          '/flash-sale',
+          '/mycart',
+          '/guest-checkout',
+          '/guest-order-success',
+        ];
+        const isPublicPath =
+          currentPath === '/' || publicPaths.some(path => currentPath.startsWith(path));
 
-      if (!isPublicPath) {
-        // Clear user state
-        try {
-          const { useUserStore } = await import('../stores/useUserStore');
-          useUserStore.getState().setUser(null);
-        } catch (e) {
-          console.error('Error clearing user state:', e);
+        if (!isPublicPath) {
+          try {
+            const { useUserStore } = await import('../stores/useUserStore');
+            useUserStore.getState().setUser(null);
+          } catch {
+            // ignore
+          }
+          window.location.href = '/login';
         }
 
-        // Redirect to login for protected pages
-        window.location.href = '/login';
+        throw new Error(data.message || 'Phiên đăng nhập đã hết hạn.');
       }
 
-      throw new Error(data.message || 'Phiên đăng nhập đã hết hạn');
+      if (!response.ok) {
+        throw new Error(data.message || `HTTP ${response.status}: ${response.statusText}`);
+      }
+      return data;
+    } catch (error: any) {
+      if (error?.name === 'AbortError') {
+        throw new Error('Máy chủ phản hồi quá thời gian chờ. Vui lòng thử lại sau giây lát.');
+      }
+      if (error?.name === 'TypeError' && String(error?.message).includes('fetch')) {
+        throw new Error('Không thể kết nối tới máy chủ API. Vui lòng kiểm tra kết nối hoặc CORS.');
+      }
+      throw error;
     }
+  };
 
-    if (!response.ok) {
-      throw new Error(data.message || `HTTP ${response.status}: ${response.statusText}`);
+  if (method === 'GET') {
+    const dedupeKey = `${token || 'anon'}:${url}`;
+    const existing = inFlightGets.get(dedupeKey);
+    if (existing) {
+      return existing as Promise<ApiResponse<T>>;
     }
-    return data;
-  } catch (error: any) {
-    // Tạo response lỗi chuẩn
-    if (error.name === 'TypeError' && error.message.includes('fetch')) {
-      throw new Error('Không thể kết nối đến server. Vui lòng kiểm tra kết nối mạng.');
-    }
-    throw error;
+    const promise = executeRequest().finally(() => {
+      inFlightGets.delete(dedupeKey);
+    });
+    inFlightGets.set(dedupeKey, promise);
+    return promise;
   }
+
+  return executeRequest();
 };
 
 // Auth API functions
 export const authAPI = {
-  // Đăng ký
   register: async (userData: RegisterData): Promise<ApiResponse<AuthResponse>> => {
     return apiClient<AuthResponse>('/auth/register', {
       method: 'POST',
@@ -166,7 +221,6 @@ export const authAPI = {
     });
   },
 
-  // Đăng nhập
   login: async (credentials: LoginData): Promise<ApiResponse<AuthResponse>> => {
     return apiClient<AuthResponse>('/auth/login', {
       method: 'POST',
@@ -174,19 +228,16 @@ export const authAPI = {
     });
   },
 
-  // Lấy thông tin profile
   getProfile: async (): Promise<ApiResponse<User>> => {
     return apiClient<User>('/auth/profile');
   },
 
-  // Đăng xuất
   logout: async (): Promise<ApiResponse<null>> => {
     return apiClient<null>('/auth/logout', {
       method: 'POST',
     });
   },
 
-  // Cập nhật profile
   updateProfile: async (data: any): Promise<ApiResponse<User>> => {
     return apiClient<User>('/auth/profile', {
       method: 'PATCH',
