@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFlashSaleStore } from '../../../stores/useFlashSaleStore';
 import { Flame, ArrowRight, ChevronLeft, ChevronRight, Zap } from 'lucide-react';
+import { optimizeImageUrl } from '../../../utils/imageOptimizer';
 import type { FlashSale } from '../../../types/FlashSale';
 
 const FlashSaleSection: React.FC = () => {
@@ -125,8 +126,10 @@ const FlashSaleSection: React.FC = () => {
               >
                 <div className="pedestal-3d relative aspect-square overflow-hidden p-2 mb-3">
                   <img
-                    src={item.product?.image || '/logo.jpg'}
+                    src={optimizeImageUrl(item.product?.image, 400) || '/logo.jpg'}
                     alt={item.product?.name || 'Flash Deal'}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover rounded-xl"
                   />
                   <span className="absolute top-2 left-2 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-[#252721] text-[#F4C44E] text-[11px] font-extrabold">

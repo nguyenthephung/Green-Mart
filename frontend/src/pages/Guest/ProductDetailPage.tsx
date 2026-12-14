@@ -23,6 +23,7 @@ import ProductDetailDisplay from '../../components/Guest/productDetail/ProductDe
 import ProductCard from '../../components/Guest/home/ProductCard';
 import BannerManager from '../../components/Guest/BannerManager';
 import Tilt3DCard from '../../components/ui/Tilt3DCard';
+import { optimizeImageUrl } from '../../utils/imageOptimizer';
 
 const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -330,8 +331,10 @@ const ProductDetailPage: React.FC = () => {
 
                 <img
                   ref={imgRef}
-                  src={activeImage}
+                  src={optimizeImageUrl(activeImage, 900)}
                   alt={product.name}
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-contain rounded-2xl transition-transform duration-300"
                 />
 
@@ -377,8 +380,10 @@ const ProductDetailPage: React.FC = () => {
                     }`}
                   >
                     <img
-                      src={img}
+                      src={optimizeImageUrl(img, 180)}
                       alt={`${product.name} ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover rounded-xl"
                     />
                   </button>

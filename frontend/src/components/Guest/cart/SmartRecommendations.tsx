@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, Sparkles } from 'lucide-react';
 import { useProductStore } from '../../../stores/useProductStore';
 import { useCartStore } from '../../../stores/useCartStore';
+import { optimizeImageUrl } from '../../../utils/imageOptimizer';
 
 interface SmartRecommendationsProps {
   maxItems?: number;
@@ -66,9 +67,10 @@ export default function SmartRecommendations({ maxItems = 4 }: SmartRecommendati
               >
                 <div className="aspect-square rounded-xl overflow-hidden bg-white dark:bg-stone-800 p-1">
                   <img
-                    src={item.image}
+                    src={optimizeImageUrl(item.image, 260)}
                     alt={item.name}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform"
                   />
                 </div>

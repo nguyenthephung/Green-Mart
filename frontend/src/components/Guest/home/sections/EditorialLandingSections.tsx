@@ -107,7 +107,7 @@ const EditorialLandingSections: React.FC = () => {
               className="md:col-span-3 rounded-2xl bg-[#DC8458] p-4 flex flex-col justify-between min-h-[250px] cursor-pointer overflow-hidden shadow-sm hover:shadow-lg transition-shadow"
             >
               <div className="h-40 rounded-xl overflow-hidden bg-white/15">
-                <img src={vegHero} alt="Rau củ tươi" className="w-full h-full object-cover" />
+                <img src={vegHero} alt="Rau củ tươi" loading="lazy" decoding="async" className="w-full h-full object-cover" />
               </div>
               <p className="mt-3 text-center text-xs sm:text-[13px] text-[#252721] leading-snug">
                 <strong>Rau củ tươi sạch</strong> tuyển chọn mới mỗi sáng
@@ -120,7 +120,7 @@ const EditorialLandingSections: React.FC = () => {
               className="md:col-span-3 rounded-2xl bg-[#E4B65E] p-4 flex flex-col justify-between min-h-[250px] cursor-pointer overflow-hidden shadow-sm hover:shadow-lg transition-shadow"
             >
               <div className="h-40 rounded-xl overflow-hidden bg-white/15">
-                <img src={dryHero} alt="Đồ khô tự nhiên" className="w-full h-full object-cover" />
+                <img src={dryHero} alt="Đồ khô tự nhiên" loading="lazy" decoding="async" className="w-full h-full object-cover" />
               </div>
               <p className="mt-3 text-center text-xs sm:text-[13px] text-[#252721] leading-snug">
                 <strong>Đồ khô & Gia vị</strong> ít chế biến, chuẩn vị nhà
@@ -136,6 +136,8 @@ const EditorialLandingSections: React.FC = () => {
                 <img
                   src={fruitsHero}
                   alt="Trái cây nông trại"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -156,6 +158,8 @@ const EditorialLandingSections: React.FC = () => {
                 <img
                   src={meatHero}
                   alt="Thịt cá tươi sạch"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -173,6 +177,8 @@ const EditorialLandingSections: React.FC = () => {
                 <img
                   src={milkHero}
                   alt="Ưu đãi tiết kiệm"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -303,6 +309,8 @@ const EditorialLandingSections: React.FC = () => {
             <img
               src={fruitsHero}
               alt="Nông sản tuyển chọn"
+              loading="lazy"
+              decoding="async"
               className="w-28 h-28 rounded-2xl object-cover border-2 border-white shadow-md"
             />
             <span className="text-xs font-bold text-[#5A5B50] dark:text-stone-300">
@@ -322,6 +330,8 @@ const EditorialLandingSections: React.FC = () => {
             <img
               src={milkHero}
               alt="Thịt sạch và bơ sữa"
+              loading="lazy"
+              decoding="async"
               className="w-28 h-28 rounded-2xl object-cover border-2 border-white shadow-md"
             />
             <span className="text-xs font-bold text-[#5A5B50] dark:text-stone-300">
@@ -341,6 +351,8 @@ const EditorialLandingSections: React.FC = () => {
             <img
               src={snackHero}
               alt="Ưu đãi giá hời"
+              loading="lazy"
+              decoding="async"
               className="w-28 h-28 rounded-2xl object-cover border-2 border-white shadow-md"
             />
             <span className="text-xs font-bold text-[#5A5B50] dark:text-stone-300">

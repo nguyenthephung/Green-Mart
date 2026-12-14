@@ -7,6 +7,7 @@ import { useFlashSaleStore } from '../../../stores/useFlashSaleStore';
 import { useCartStore } from '../../../stores/useCartStore';
 import { useAddToCartAnimation } from '../../../hooks/useAddToCartAnimation';
 import { useNewToastStore } from '../../../stores/useNewToastStore';
+import { optimizeImageUrl } from '../../../utils/imageOptimizer';
 import type { Product } from '../../../types/Product';
 
 interface ProductCardProps {
@@ -192,8 +193,10 @@ const ProductCard: React.FC<ProductCardProps> = memo(
             {product.image ? (
               <img
                 ref={imgRef}
-                src={product.image}
+                src={optimizeImageUrl(product.image, 400)}
                 alt={product.name}
+                width={320}
+                height={320}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover rounded-xl transition-transform duration-300 ease-out group-hover:scale-[1.06]"

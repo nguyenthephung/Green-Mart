@@ -1,5 +1,6 @@
 import { Minus, Plus, Trash2, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { optimizeImageUrl } from '../../../utils/imageOptimizer';
 
 interface CartItemProps {
   item: {
@@ -74,7 +75,13 @@ export default function CartItem({ item, onQuantityChange, onRemove }: CartItemP
           to={`/productdetail/${item.id}`}
           className="pedestal-3d w-18 h-18 rounded-2xl p-1.5 shrink-0 flex items-center justify-center overflow-hidden"
         >
-          <img src={item.image} alt={item.name} className="w-full h-full object-cover rounded-xl" />
+          <img
+            src={optimizeImageUrl(item.image, 200)}
+            alt={item.name}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover rounded-xl"
+          />
         </Link>
 
         <div className="min-w-0 flex-1">

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useBannerStore } from '../../../../stores/useBannerStore';
+import { optimizeImageUrl } from '../../../../utils/imageOptimizer';
 import heroFruitsClean from '../../../../assets/category-hero/fruits.jpg';
 
 interface HeroSectionProps {
@@ -80,8 +81,14 @@ const HeroSection: React.FC<HeroSectionProps> = () => {
       {/* Full-Bleed Edge-to-Edge Food Photography Hero matching Misfits Market proportions */}
       <div className="relative w-full h-[500px] sm:h-[580px] lg:h-[calc(100vh-110px)] min-h-[480px] max-h-[720px] overflow-hidden bg-[#2E2A22]">
         <img
-          src={activeBanner?.imageUrl || heroFruitsClean}
+          src={
+            activeBanner?.imageUrl
+              ? optimizeImageUrl(activeBanner.imageUrl, 1600)
+              : heroFruitsClean
+          }
           alt={activeBanner?.title || 'GreenMart Fresh & Organic'}
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
 

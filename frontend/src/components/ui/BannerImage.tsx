@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { optimizeImageUrl } from '../../utils/imageOptimizer';
 
 interface BannerImageProps {
   src?: string;
@@ -6,85 +7,48 @@ interface BannerImageProps {
   className?: string;
   fallbackIcon?: string;
   fallbackText?: string;
+  width?: number;
 }
 
 const BannerImage: React.FC<BannerImageProps> = ({
   src,
   alt,
   className = '',
-  fallbackIcon = '🖼️',
   fallbackText = 'Không có ảnh',
+  width = 960,
 }) => {
   const [imageError, setImageError] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoaded, setIsLoaded] = useState(false);
 
-  // Reset states when src changes
   useEffect(() => {
-    if (src) {
-      setImageError(false);
-      setIsLoading(true);
-    }
-  }, [src]);
-
-  const handleImageError = () => {
-    setImageError(true);
-    setIsLoading(false);
-  };
-
-  const handleImageLoad = () => {
-    setIsLoading(false);
     setImageError(false);
-  };
-
-  // Check if image is already cached
-  useEffect(() => {
-    if (src) {
-      const img = new Image();
-      img.onload = () => {
-        setIsLoading(false);
-        setImageError(false);
-      };
-      img.onerror = () => {
-        setImageError(true);
-        setIsLoading(false);
-      };
-      img.src = src;
-    }
+    setIsLoaded(false);
   }, [src]);
 
-  // If no src or image error, show fallback
-  if (!src || imageError) {
+  const optimizedSrc = optimizeImageUrl(src, width);
+
+  if (!optimizedSrc || imageError) {
     return (
       <div
-        className={`flex items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300 ${className}`}
+        className={`flex items-center justify-center bg-[#EFE5C8] dark:bg-white/8 text-[#6D6E62] ${className}`}
       >
-        <div className="text-center text-gray-500">
-          <div className="text-4xl mb-2">{fallbackIcon}</div>
-          <p className="text-sm font-medium">{fallbackText}</p>
-        </div>
+        <p className="text-xs font-bold">{fallbackText}</p>
       </div>
     );
   }
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
-      {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-200 animate-pulse">
-          <div className="text-gray-400">
-            <div className="text-2xl mb-1">⏳</div>
-            <p className="text-xs">Đang tải...</p>
-          </div>
-        </div>
-      )}
+    <div className={`relative overflow-hidden bg-[#EFE5C8]/60 dark:bg-white/5 ${className}`}>
+      {!isLoaded && <div className="absolute inset-0 animate-pulse bg-[#EFE5C8] dark:bg-white/10" />}
       <img
-        src={src}
+        src={optimizedSrc}
         alt={alt}
         className={`w-full h-full object-cover transition-opacity duration-300 ${
-          isLoading ? 'opacity-0' : 'opacity-100'
+          isLoaded ? 'opacity-100' : 'opacity-0'
         }`}
-        onError={handleImageError}
-        onLoad={handleImageLoad}
-        loading="eager"
+        onError={() => setImageError(true)}
+        onLoad={() => setIsLoaded(true)}
+        loading="lazy"
         decoding="async"
       />
     </div>

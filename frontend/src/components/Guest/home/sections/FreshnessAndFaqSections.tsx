@@ -68,6 +68,8 @@ const FreshnessAndFaqSections: React.FC = () => {
               <img
                 src={meatHero}
                 alt="Kiểm định tươi ngon"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover rounded-full border-4 border-[#FDF9EE]"
               />
               <span className="absolute top-6 left-2 px-3 py-1 rounded-full bg-[#1F5C3A] text-white text-xs font-extrabold -rotate-6 shadow-sm">
@@ -105,6 +107,8 @@ const FreshnessAndFaqSections: React.FC = () => {
                 <img
                   src={card.image}
                   alt={card.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover rounded-xl group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
